@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sir Reginald Goodpenny – Lv 4</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#777;--fill:#e4e4e4;--line:#111}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#ddd;--mut:#888;--fill:#222;--line:#999}}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:8px 8px 70px;max-width:1000px;background:var(--bg);color:var(--fg);font:15px/1.35 "Segoe UI",system-ui,sans-serif}
+header{border:2px solid var(--line);border-radius:4px 18px;padding:8px 12px;margin-bottom:8px}
+h1{font-size:1.15rem;margin:0}
+header small{color:var(--mut)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:8px;align-items:start}
+section{border:2px solid var(--line);border-radius:10px 3px;padding:8px 8px 4px;display:flex;flex-direction:column;gap:6px;min-width:0}
+section.wide{grid-column:1/-1}
+section>h2{order:99;margin:2px 0 0;text-align:center;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stat{flex:1;min-width:70px;border:2px solid var(--line);border-radius:8px;text-align:center;padding:4px 2px}
+.stat b{display:block;font-size:1.5rem;line-height:1.2}
+.stat span,.lbl{font-size:.62rem;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.stat i{display:block;font-style:normal;color:var(--mut);font-size:.75rem}
+input,textarea,button{font:inherit;color:inherit}
+input[type=number],input[type=text],textarea{background:var(--fill);border:0;border-radius:4px;padding:6px;width:100%}
+input[type=number]{text-align:center;font-size:1.3rem;font-weight:700}
+input.sm{width:4.2em;font-size:1rem;padding:3px}
+textarea{min-height:7em;resize:vertical}
+button{background:var(--fill);border:2px solid var(--line);border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}
+input[type=checkbox]{appearance:none;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;margin:0 2px;vertical-align:middle;cursor:pointer}
+input[type=checkbox]:checked{background:var(--fg)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:4px 5px;text-align:left;vertical-align:top;border-bottom:1px solid var(--fill)}
+th{font-size:.62rem;text-transform:uppercase;color:var(--mut)}
+td.n{font-weight:700;text-align:center;white-space:nowrap}
+.d{color:var(--mut);font-size:.82rem}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:3px}
+.skills{columns:2;column-gap:12px;font-size:.9rem}
+.skills div{break-inside:avoid;display:flex;gap:6px}
+.skills b{width:1.8em;text-align:right}
+.p::after{content:" ●";font-size:.6em;vertical-align:middle}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:6px 8px;background:var(--bg);border-top:2px solid var(--line)}
+nav button{flex:1}
+</style>
+</head>
+<body>
+<header>
+<h1>Sir Reginald Goodpenny di Collebasso</h1>
+<div>Paladin (Oath of Glory) 3, Warlock (Hexblade) 1 · <b>Level 4</b></div>
+<small>Lightfoot Halfling · Soldier · Chaotic Neutral · Small</small>
+<div class="row" style="margin-top:4px"><span class="lbl">XP</span><input class="sm" style="width:6em" type="number" data-k="xp" value="2700"><small>/ 6,500</small>
+<label style="margin-left:auto"><span class="lbl">Inspiration</span> <input type="checkbox" data-k="insp"></label></div>
+</header>
+
+<main>
+<section>
+<div class="row">
+ <div class="stat"><b>18</b><span>Armor Class</span></div>
+ <div class="stat"><b>0</b><span>Initiative</span></div>
+ <div class="stat"><b>25 ft</b><span>Speed</span></div>
+ <div class="stat"><b>+2</b><span>Prof. Bonus</span></div>
+</div>
+<div class="row">
+ <div class="stat"><input type="number" id="hp" data-k="hp" data-rest="lr" value="35"><span>Current HP / 35</span></div>
+ <div class="stat"><input type="number" id="tmp" data-k="tmp" data-rest="lr" value="0"><span>Temp HP</span></div>
+</div>
+<div class="row">
+ <button id="dmg" style="flex:1">− Danno</button>
+ <input type="number" id="amt" inputmode="numeric" placeholder="n" style="flex:1;min-width:0">
+ <button id="heal" style="flex:1">+ Cura</button>
+</div>
+<div class="row"><span class="lbl">Hit Dice</span>
+ <span>d10+2 <span data-bub="hd10" data-n="3" class="hd"></span></span>
+ <span>d8+2 <span data-bub="hd8" data-n="1" class="hd"></span></span></div>
+<div class="row"><span class="lbl">Death saves</span>
+ <span>✓ <span data-bub="ds" data-n="3" data-rest="lr" class="death"></span></span>
+ <span>✗ <span data-bub="df" data-n="3" data-rest="lr" class="death"></span></span></div>
+<h2>Hit Points &amp; Combat</h2>
+</section>
+
+<section>
+<table>
+<tr><th>Spell slots</th><th>Used</th><th></th></tr>
+<tr><td>1st level <span class="d">(Paladin)</span></td><td><span data-bub="s1" data-n="3" data-rest="lr"></span></td><td class="d">LR</td></tr>
+<tr><td>1st level <span class="d">(Pact Magic)</span></td><td><span data-bub="pact" data-n="1" data-rest="sr"></span></td><td class="d">SR</td></tr>
+<tr><th>Limited features</th><th>Used</th><th></th></tr>
+<tr><td>Divine Sense</td><td><span data-bub="dsense" data-n="4" data-rest="lr"></span></td><td class="d">LR</td></tr>
+<tr><td>Channel Divinity</td><td><span data-bub="cd" data-n="1" data-rest="sr"></span></td><td class="d">SR</td></tr>
+<tr><td>Hexblade's Curse</td><td><span data-bub="curse" data-n="1" data-rest="sr"></span></td><td class="d">SR</td></tr>
+<tr><td>Lay on Hands <span class="d">(points left / 15)</span></td><td><input class="sm" type="number" data-k="loh" data-rest="lr" value="15"></td><td class="d">LR</td></tr>
+</table>
+<div class="row"><label><input type="checkbox" data-k="conc" data-rest="sr"> Concentration</label><input type="text" data-k="concOn" placeholder="on…" style="flex:1;width:auto"></div>
+<div class="d">Spell save DC <b>13</b> · Spell attack <b>+5</b> · Charisma</div>
+<h2>Spell Slots &amp; Limited Features</h2>
+</section>
+
+<section class="wide">
+<table>
+<tr><th>Attack</th><th>To hit</th><th>Damage</th><th>Range</th></tr>
+<tr><td>Hexblade Longsword<div class="d">Cha · Versatile (1d10)</div></td><td class="n">+5</td><td class="n">1d8+5 slash</td><td>Melee</td></tr>
+<tr><td>Hexblade Longsword (Curse)<div class="d">Versatile (1d10); Crit on 19-20</div></td><td class="n">+5</td><td class="n">1d8+7 slash</td><td>Melee</td></tr>
+<tr><td>Eldritch Blast<div class="d">Each d10 is a separate beam requiring separate rolls</div></td><td class="n">+5</td><td class="n">1d10 force</td><td>120 ft</td></tr>
+<tr><td>Booming Blade<div class="d">With melee weapon attack. First damage added to the attack; second to the target if it moves next round</div></td><td class="n">—</td><td class="n">0 / 1d8 thunder</td><td>5 ft</td></tr>
+<tr><td>Divine Smite<div class="d">On melee hit, expend a slot. +1d8 per slot level above 1st, +1d8 vs undead/fiends</div></td><td class="n">—</td><td class="n">+2d8 radiant</td><td></td></tr>
+</table>
+<h2>Attacks: Weapons &amp; Cantrips</h2>
+</section>
+
+<section>
+<div><b>Actions:</b> Divine Sense · Lay on Hands</div>
+<div><b>Bonus actions:</b> Channel Divinity: Peerless Athlete · Channel Divinity: Inspiring Smite (2d8+3 temp HP) · Hexblade's Curse</div>
+<div><b>Reactions:</b> Shield (spell)</div>
+<h2>Actions</h2>
+</section>
+
+<section class="wide">
+<table>
+<tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>
+<tr><th colspan="4">Paladin — 1st level</th></tr>
+<tr><td>Bless<div class="d">3+1/SL creatures can add 1d4 on every attack roll or saving throw during the duration · V,S,M</div></td><td>1 a</td><td>30 ft</td><td>Conc, 1 min</td></tr>
+<tr><td>Command<div class="d">1+1/SL crea, each max 30 ft apart, Wis save or follow one word command, e.g. approach, drop, flee, halt · V</div></td><td>1 a</td><td>60 ft</td><td>1 rnd</td></tr>
+<tr><td>Cure Wounds<div class="d">1 living creature heals 1d8+1d8/SL+3 HP · V,S</div></td><td>1 a</td><td>Touch</td><td>Instant</td></tr>
+<tr><td>Guiding Bolt<div class="d">Spell attack for 4d6+1d6/SL Radiant dmg and next attack against target has advantage · V,S</div></td><td>1 a</td><td>120 ft</td><td>1 rnd</td></tr>
+<tr><td>Heroism<div class="d">1+1/SL crea immune to fear, gain 3 temp HP at start of each turn as spell lasts · V,S</div></td><td>1 a</td><td>Touch</td><td>Conc, 1 min</td></tr>
+<tr><td>Shield of Faith<div class="d">1 creature gains +2 AC for the duration · V,S,M</div></td><td>1 bns</td><td>60 ft</td><td>Conc, 10 min</td></tr>
+<tr><th colspan="4">Warlock — Cantrips</th></tr>
+<tr><td>Booming Blade<div class="d">Melee wea atk with cast; hit: 0d8 Thunder dmg, if it moves next round +1d8; +1d8 at CL5, 11, &amp; 17 · S,M</div></td><td>1 a</td><td>S:5-ft rad</td><td>1 round</td></tr>
+<tr><td>Eldritch Blast<div class="d">Spell attack beam 1d10 Force damage; beams can be combined or split · V,S</div></td><td>1 a</td><td>120 ft</td><td>Instant</td></tr>
+<tr><th colspan="4">Warlock — 1st level</th></tr>
+<tr><td>Armor of Agathys<div class="d">5+5/SL temp HP; as long as temp HP last any crea that hits in melee takes 5+5/SL Cold dmg · V,S,M</div></td><td>1 a</td><td>Self</td><td>1 h</td></tr>
+<tr><td>Shield<div class="d">If hit by attack +5 AC until start of next turn; or stop Magic Missile spell from doing any dmg to me · V,S</div></td><td>1 rea</td><td>Self</td><td>1 rnd</td></tr>
+</table>
+<h2>Spells</h2>
+</section>
+
+<section>
+<div class="row">
+ <div class="stat"><span>Str</span><b>+2</b><i>15</i></div><div class="stat"><span>Dex</span><b>0</b><i>10</i></div><div class="stat"><span>Con</span><b>+2</b><i>14</i></div>
+ <div class="stat"><span>Int</span><b>−1</b><i>8</i></div><div class="stat"><span>Wis</span><b>0</b><i>10</i></div><div class="stat"><span>Cha</span><b>+3</b><i>16</i></div>
+</div>
+<div><span class="lbl">Saving throws</span> · Str +2 · Dex 0 · Con +2 · Int −1 · <b class="p">Wis +2</b> · <b class="p">Cha +5</b></div>
+<div class="d"><b>Adv. vs.</b> frightened; <b>Immunities:</b> disease · Passive Perception <b>10</b></div>
+<h2>Abilities &amp; Saving Throws</h2>
+</section>
+
+<section>
+<div class="skills">
+<div><b>0</b>Acrobatics</div><div><b>0</b>Animal Handling</div><div><b>−1</b>Arcana</div><div><b>+4</b><span class="p">Athletics</span></div>
+<div><b>+3</b>Deception</div><div><b>−1</b>History</div><div><b>+2</b><span class="p">Insight</span></div><div><b>+5</b><span class="p">Intimidation</span></div>
+<div><b>−1</b>Investigation</div><div><b>0</b>Medicine</div><div><b>−1</b>Nature</div><div><b>0</b>Perception</div>
+<div><b>+3</b>Performance</div><div><b>+5</b><span class="p">Persuasion</span></div><div><b>−1</b>Religion</div><div><b>0</b>Sleight of Hand</div>
+<div><b>0</b>Stealth <span class="d">(disadv.)</span></div><div><b>0</b>Survival</div>
+</div>
+<div class="d"><b>Languages:</b> Common, Halfling · <b>Tools:</b> Dice set, Vehicles (land) · <b>Armor:</b> all, shields · <b>Weapons:</b> simple, martial</div>
+<h2>Skills &amp; Proficiencies</h2>
+</section>
+
+<section class="wide">
+<ul>
+<li><b>Divine Sense</b> [4× per long rest] — As an action, I sense celestials/fiends/undead/consecrated/desecrated within 60 ft until the end of my next turn (type/location if not behind total cover)</li>
+<li><b>Lay on Hands</b> [15 per long rest] — As an action, I use points from my pool to heal a touched living creature; 5 points to neutralize a poison/disease</li>
+<li><b>Divine Smite</b> — When I hit a melee weapon attack, I can expend a spell slot to do +2d8 radiant damage; +1d8 per slot level above 1st and +1d8 against undead/fiends</li>
+<li><b>Dueling Fighting Style</b> — +2 to damage rolls when wielding a melee weapon in one hand and no other weapons</li>
+<li><b>Spellcasting</b> — Prepared paladin spells, Charisma; holy symbol as focus</li>
+<li><b>Divine Health</b> — I am immune to disease</li>
+<li><b>Channel Divinity: Peerless Athlete</b> — Bonus action: adv. on Str (Athletics) &amp; Dex (Acrobatics) checks for 10 min; +10 ft to jumps, double carry/push/drag/lift</li>
+<li><b>Channel Divinity: Inspiring Smite</b> [2d8+3 temp HP] — Bonus action after dealing damage with Divine Smite; distribute the temp HP among creatures within 30 ft, including me</li>
+<li><b>Pact Magic</b> [2 cantrips &amp; 2 spells; 1× level 1 slot] — Charisma; arcane focus; slots regained on a short rest</li>
+<li><b>Hexblade's Curse</b> [1× per short rest] — Bonus action, curse a creature I can see within 30 ft for 1 minute: +2 (prof. bonus) damage vs. target; crit on 19-20 vs. target; if it dies I regain 4 HP (warlock level + Cha mod). Ends if the target dies, I die, or I'm incapacitated</li>
+<li><b>Hex Warrior</b> — Proficiency with medium armor, shields, martial weapons. After a long rest I imbue one weapon I touch (not two-handed): use Charisma instead of Str/Dex with it until my next long rest</li>
+</ul>
+<h2>Class Features</h2>
+</section>
+
+<section>
+<ul>
+<li><b>Lucky</b> — When I roll a 1 on an attack roll, ability check, or saving throw, I can reroll the die and must use the new roll.</li>
+<li><b>Brave</b> — Advantage on saves against being frightened.</li>
+<li><b>Halfling Nimbleness</b> — I can move through the space of any creature of a size larger than me.</li>
+<li><b>Naturally Stealthy</b> — I can attempt to hide even when obscured only by a creature at least one size larger than me.</li>
+<li><b>Military Rank</b> (Soldier) — Soldiers loyal to my former organization still recognize my authority; I can requisition simple equipment or horses and access friendly military camps.</li>
+</ul>
+<h2>Racial Traits &amp; Background</h2>
+</section>
+
+<section>
+<div><span class="lbl">Trait</span> I'm full of inspiring and cautionary tales from my military experience with some relevance to almost every type of combat situation.</div>
+<div><span class="lbl">Ideal</span> Independence: When people obey orders blindly, they affirm a kind of tyranny. (Chaotic)</div>
+<div><span class="lbl">Bond</span> I fight for those who cannot fight for themselves.</div>
+<div><span class="lbl">Flaw</span> I'd rather eat my weapon than admit when I'm wrong.</div>
+<h2>Personality</h2>
+</section>
+
+<section>
+<div class="row">
+ <label class="stat"><input type="number" data-k="cp" value="0"><span>CP</span></label><label class="stat"><input type="number" data-k="sp" value="0"><span>SP</span></label>
+ <label class="stat"><input type="number" data-k="ep" value="0"><span>EP</span></label><label class="stat"><input type="number" data-k="gp" value="0"><span>GP</span></label>
+ <label class="stat"><input type="number" data-k="pp" value="0"><span>PP</span></label>
+</div>
+<textarea data-k="gear" placeholder="Adventuring gear…">Chain Mail
+Shield
+Longsword</textarea>
+<h2>Equipment</h2>
+</section>
+
+<section>
+<textarea data-k="notes" placeholder="Note…"></textarea>
+<h2>Notes</h2>
+</section>
+</main>
+
+<nav><button id="sr">Riposo breve</button><button id="lr">Riposo lungo</button></nav>
+
+<script>
+const KEY='reginald4', $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// bubbles: <span data-bub=key data-n=N> -> N checkboxes (checked = used)
+$$('[data-bub]').forEach(s=>{for(let i=0;i<+s.dataset.n;i++){const c=document.createElement('input');c.type='checkbox';c.dataset.k=s.dataset.bub+i;if(s.dataset.rest)c.dataset.rest=s.dataset.rest;s.append(c)}});
+const fields=$$('[data-k]'), val=e=>e.type=='checkbox'?e.checked:e.value, set=(e,v)=>e.type=='checkbox'?e.checked=v:e.value=v;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)]))))}catch{}};
+try{const st=JSON.parse(localStorage.getItem(KEY))||{};fields.forEach(e=>e.dataset.k in st&&set(e,st[e.dataset.k]))}catch{}
+document.addEventListener('input',save);
+
+const MAX=35;
+// damage eats temp HP first; returns [hp,tmp]
+const applyDmg=(hp,tmp,n)=>{const t=Math.min(tmp,n);return[Math.max(0,hp-(n-t)),tmp-t]};
+console.assert(applyDmg(35,5,8)+''=='32,0'&&applyDmg(3,0,9)+''=='0,0'&&applyDmg(10,5,2)+''=='10,3');
+const hp=$('#hp'),tmp=$('#tmp'),amt=$('#amt'),n=()=>Math.max(0,+amt.value||0);
+$('#dmg').onclick=()=>{[hp.value,tmp.value]=applyDmg(+hp.value,+tmp.value,n());amt.value='';save()};
+$('#heal').onclick=()=>{if(n()){hp.value=Math.min(MAX,+hp.value+n());$$('.death input').forEach(c=>c.checked=false)}amt.value='';save()};
+
+const reset=k=>$$(`[data-rest=${k}]`).forEach(e=>set(e,e.type=='checkbox'?false:e.defaultValue));
+$('#sr').onclick=()=>{if(confirm('Riposo breve?')){reset('sr');save()}};
+$('#lr').onclick=()=>{if(confirm('Riposo lungo?')){reset('sr');reset('lr');$$('.hd input:checked').slice(0,2).forEach(c=>c.checked=false);save()}}; // regain half of 4 hit dice
+</script>
+</body>
+</html>

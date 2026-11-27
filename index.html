@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Sir Reginald Goodpenny – Lv 4</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#fff;--fg:#111;--mut:#777;--fill:#e4e4e4;--line:#111}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#ddd;--mut:#888;--fill:#222;--line:#999}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--fg:#ddd;--mut:#888;--fill:#222;--line:#999}}
+:root[data-theme=dark]{--bg:#000;--fg:#ddd;--mut:#888;--fill:#222;--line:#999;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0 auto;padding:8px 8px 70px;max-width:1000px;background:var(--bg);color:var(--fg);font:15px/1.35 "Segoe UI",system-ui,sans-serif}
 header{border:2px solid var(--line);border-radius:4px 18px;padding:8px 12px;margin-bottom:8px}
@@ -42,13 +45,17 @@ ul{margin:0;padding-left:1.1em}li{margin-bottom:3px}
 .p::after{content:" ●";font-size:.6em;vertical-align:middle}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:6px 8px;background:var(--bg);border-top:2px solid var(--line)}
 nav button{flex:1}
+#sync{color:var(--mut);margin-left:6px}
+dialog{background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:10px;width:min(560px,94vw);padding:10px}
+dialog::backdrop{background:#0008}
+dialog .row button{flex:1}
 </style>
 </head>
 <body>
 <header>
 <h1>Sir Reginald Goodpenny di Collebasso</h1>
 <div>Paladin (Oath of Glory) 3, Warlock (Hexblade) 1 · <b>Level 4</b></div>
-<small>Lightfoot Halfling · Soldier · Chaotic Neutral · Small</small>
+<small>Lightfoot Halfling · Soldier · Chaotic Neutral · Small</small><small id="sync"></small>
 <div class="row" style="margin-top:4px"><span class="lbl">XP</span><input class="sm" style="width:6em" type="number" data-k="xp" value="2700"><small>/ 6,500</small>
 <label style="margin-left:auto"><span class="lbl">Inspiration</span> <input type="checkbox" data-k="insp"></label></div>
 </header>
@@ -220,16 +227,69 @@ Longsword</textarea>
 </section>
 </main>
 
-<nav><button id="sr">Riposo breve</button><button id="lr">Riposo lungo</button></nav>
+<nav><button id="sr">Riposo breve</button><button id="lr">Riposo lungo</button><button id="bkb" style="flex:0 0 auto">Backup</button></nav>
+
+<dialog id="bk">
+<div class="lbl" style="margin-bottom:6px">Backup della scheda</div>
+<textarea id="bkt" spellcheck="false" style="min-height:10em;font:12px monospace"></textarea>
+<div class="d" style="margin:4px 0 8px">Copia il testo e conservalo; per ripristinare incollalo qui e premi Importa.</div>
+<div class="row"><button id="bkcopy">Copia</button><button id="bkdl">Scarica file</button><label style="flex:1"><input type="file" id="bkfile" accept=".json,application/json" hidden><button type="button" style="width:100%" onclick="this.previousElementSibling.click()">Carica file</button></label></div>
+<div class="row" style="margin-top:6px"><button id="bkimp">Importa</button><button id="bkx">Chiudi</button></div>
+</dialog>
 
 <script>
 const KEY='reginald4', $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // bubbles: <span data-bub=key data-n=N> -> N checkboxes (checked = used)
 $$('[data-bub]').forEach(s=>{for(let i=0;i<+s.dataset.n;i++){const c=document.createElement('input');c.type='checkbox';c.dataset.k=s.dataset.bub+i;if(s.dataset.rest)c.dataset.rest=s.dataset.rest;s.append(c)}});
 const fields=$$('[data-k]'), val=e=>e.type=='checkbox'?e.checked:e.value, set=(e,v)=>e.type=='checkbox'?e.checked=v:e.value=v;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)]))))}catch{}};
-try{const st=JSON.parse(localStorage.getItem(KEY))||{};fields.forEach(e=>e.dataset.k in st&&set(e,st[e.dataset.k]))}catch{}
+const snap=()=>Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)]));
+const apply=d=>fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));
+const status=t=>$('#sync').textContent=' · '+t;
+
+// Telegram Mini App: when opened from t.me/SirGoodpenny_bot/sheet, state is kept in the
+// user's Telegram CloudStorage (synced across devices). Elsewhere only localStorage.
+const tg=window.Telegram?.WebApp, inTg=!!tg?.initData;
+const cloud=inTg&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null;
+if(inTg){tg.ready();tg.expand();document.documentElement.dataset.theme=tg.colorScheme;$('#bkdl').hidden=true}
+const ask=(m,f)=>inTg&&tg.isVersionAtLeast('6.2')?tg.showConfirm(m,ok=>ok&&f()):confirm(m)&&f();
+
+// state = {t: last change (ms), d: {field: value}}; old saves were a bare {field: value}
+const norm=o=>o&&typeof o=='object'?('d' in o&&'t' in o?o:{t:0,d:o}):null;
+const readLocal=()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))}catch{return null}};
+const writeLocal=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+
+// CloudStorage values are limited to 4096 chars: the JSON is split into keys c0..c(n-1), count in "n"
+const CH=4000, cs=(m,...a)=>new Promise((ok,ko)=>cloud[m](...a,(e,r)=>e?ko(e):ok(r)));
+const chunk=s=>{const o=[];for(let i=0;i<s.length;i+=CH)o.push(s.slice(i,i+CH));return o};
+const keys=(a,b)=>Array.from({length:b-a},(_,i)=>'c'+(a+i));
+console.assert(chunk('x'.repeat(8001)).length==3&&chunk('x'.repeat(4000)).length==1&&keys(1,3)+''=='c1,c2');
+let cloudN=0;
+const readCloud=async()=>{const n=+(await cs('getItem','n'))||0;cloudN=n;if(!n)return null;const v=await cs('getItems',keys(0,n));return norm(JSON.parse(keys(0,n).map(k=>v[k]).join('')))};
+const writeCloud=async s=>{const p=chunk(JSON.stringify(s));for(let i=0;i<p.length;i++)await cs('setItem','c'+i,p[i]);await cs('setItem','n',''+p.length);if(cloudN>p.length)await cs('removeItems',keys(p.length,cloudN));cloudN=p.length};
+
+let cur=readLocal(), loaded=!cloud, dirty=false, busy=false, timer;
+if(cur)apply(cur.d);else cur={t:0,d:snap()};
+const flush=async()=>{clearTimeout(timer);if(!cloud||!loaded||!dirty||busy)return;busy=true;dirty=false;
+ try{await writeCloud(cur);status(dirty?'☁ salvataggio…':'☁ salvato su Telegram')}catch{dirty=true;status('☁ errore, riprovo…')}
+ busy=false;if(dirty)timer=setTimeout(flush,3000)};
+const save=()=>{cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
 document.addEventListener('input',save);
+document.addEventListener('visibilitychange',()=>document.hidden&&flush());
+if(!cloud)status(inTg?'💾 aggiorna Telegram per il salvataggio nel cloud':'💾 salvata solo su questo dispositivo');
+else{status('☁ caricamento…');readCloud().then(c=>{
+  if(c&&c.t>=cur.t&&!dirty){cur=c;apply(c.d);writeLocal(c)}else if(!c||c.t<cur.t)dirty=true; // newer local copy (or empty cloud): upload it
+  loaded=true;dirty?flush():status('☁ salvato su Telegram')
+ }).catch(()=>{loaded=true;status('☁ cloud non raggiungibile, salvo in locale');if(dirty)flush()})}
+
+// backup: export / import as JSON text or file
+const dlg=$('#bk'),bkt=$('#bkt');
+$('#bkb').onclick=()=>{bkt.value=JSON.stringify(cur,null,1);dlg.showModal()};
+$('#bkx').onclick=()=>dlg.close();
+$('#bkcopy').onclick=()=>{bkt.select();(navigator.clipboard?.writeText(bkt.value)||Promise.reject()).catch(()=>document.execCommand('copy'))};
+$('#bkdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkt.value],{type:'application/json'}));a.download='reginald-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+$('#bkfile').onchange=async e=>{const f=e.target.files[0];if(f)bkt.value=await f.text();e.target.value=''};
+$('#bkimp').onclick=()=>{let s;try{s=norm(JSON.parse(bkt.value))}catch{}if(!s)return alert('Testo di backup non valido');
+ ask('Sostituire i dati attuali con il backup?',()=>{apply(s.d);save();dlg.close()})};
 
 const MAX=35;
 // damage eats temp HP first; returns [hp,tmp]
@@ -240,8 +300,8 @@ $('#dmg').onclick=()=>{[hp.value,tmp.value]=applyDmg(+hp.value,+tmp.value,n());a
 $('#heal').onclick=()=>{if(n()){hp.value=Math.min(MAX,+hp.value+n());$$('.death input').forEach(c=>c.checked=false)}amt.value='';save()};
 
 const reset=k=>$$(`[data-rest=${k}]`).forEach(e=>set(e,e.type=='checkbox'?false:e.defaultValue));
-$('#sr').onclick=()=>{if(confirm('Riposo breve?')){reset('sr');save()}};
-$('#lr').onclick=()=>{if(confirm('Riposo lungo?')){reset('sr');reset('lr');$$('.hd input:checked').slice(0,2).forEach(c=>c.checked=false);save()}}; // regain half of 4 hit dice
+$('#sr').onclick=()=>ask('Riposo breve?',()=>{reset('sr');save()});
+$('#lr').onclick=()=>ask('Riposo lungo?',()=>{reset('sr');reset('lr');$$('.hd input:checked').slice(0,2).forEach(c=>c.checked=false);save()}); // regain half of 4 hit dice
 </script>
 </body>
 </html>

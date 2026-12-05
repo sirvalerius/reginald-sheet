@@ -40,6 +40,7 @@ th{font-size:.62rem;text-transform:uppercase;color:var(--mut)}
 td.n{font-weight:700;text-align:center;white-space:nowrap}
 .d{color:var(--mut);font-size:.82rem}
 ul{margin:0;padding-left:1.1em}li{margin-bottom:3px}
+li,td .d{white-space:pre-line}
 .skills{columns:2;column-gap:12px;font-size:.9rem}
 .skills div{break-inside:avoid;display:flex;gap:6px}
 .skills b{width:1.8em;text-align:right}
@@ -130,7 +131,7 @@ function render(){
      (r.pool?`<input class="sm" type="number" data-k="${esc(r.id)}" data-rest="${esc(r.rest)}" value="${+r.pool}">`:bub(r.id,r.max,r.rest))+
      `</td><td class="d">${esc(r.rest).toUpperCase()}</td></tr>`).join('')+`</table>
     <div class="row"><label><input type="checkbox" data-k="conc" data-rest="sr"> Concentration</label><input type="text" data-k="concOn" placeholder="on…" style="flex:1;width:auto"></div>`+
-   (sp?`<div class="d">Spell save DC <b>${esc(sp.dc)}</b> · Spell attack <b>${mod(sp.attack)}</b> · ${esc(sp.ability)}</div>`:'')),
+   [].concat(sp||[]).map(s=>`<div class="d">Spell save DC <b>${esc(s.dc)}</b> · Spell attack <b>${mod(s.attack)}</b> · ${esc(s.ability)}${s.source?` (${esc(s.source)})`:''}</div>`).join('')), // one object, or an array for casters with two abilities
   sec('Attacks: Weapons & Cantrips',
    `<table><tr><th>Attack</th><th>To hit</th><th>Damage</th><th>Range</th></tr>`+
    (L.attacks||[]).map(a=>`<tr><td>${esc(a.name)}${a.note?`<div class="d">${esc(a.note)}</div>`:''}</td><td class="n">${esc(a.hit||'—')}</td><td class="n">${esc(a.damage)}</td><td>${esc(a.range)}</td></tr>`).join('')+'</table>',1),

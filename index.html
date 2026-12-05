@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Sir Reginald Goodpenny – Lv 4</title>
+<title>Sir Reginald Goodpenny</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#fff;--fg:#111;--mut:#777;--fill:#e4e4e4;--line:#111}
@@ -31,6 +31,7 @@ input[type=number]{text-align:center;font-size:1.3rem;font-weight:700}
 input.sm{width:4.2em;font-size:1rem;padding:3px}
 textarea{min-height:7em;resize:vertical}
 button{background:var(--fill);border:2px solid var(--line);border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}
+button.sm{padding:2px 8px;font-size:.8rem}
 input[type=checkbox]{appearance:none;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;margin:0 2px;vertical-align:middle;cursor:pointer}
 input[type=checkbox]:checked{background:var(--fg)}
 table{width:100%;border-collapse:collapse}
@@ -43,6 +44,7 @@ ul{margin:0;padding-left:1.1em}li{margin-bottom:3px}
 .skills div{break-inside:avoid;display:flex;gap:6px}
 .skills b{width:1.8em;text-align:right}
 .p::after{content:" ●";font-size:.6em;vertical-align:middle}
+.tag{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:.7rem;text-transform:uppercase}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:6px 8px;background:var(--bg);border-top:2px solid var(--line)}
 nav button{flex:1}
 #sync{color:var(--mut);margin-left:6px}
@@ -52,180 +54,16 @@ dialog .row button{flex:1}
 </style>
 </head>
 <body>
+<!-- The sheet is drawn from character.json + levels/NN.json (owned by the level-planning side);
+     this page only renders them and keeps the play state (HP, slots, uses, current level). -->
 <header>
-<h1>Sir Reginald Goodpenny di Collebasso</h1>
-<div>Paladin (Oath of Glory) 3, Warlock (Hexblade) 1 · <b>Level 4</b></div>
-<small>Lightfoot Halfling · Soldier · Chaotic Neutral · Small</small><small id="sync"></small>
-<div class="row" style="margin-top:4px"><span class="lbl">XP</span><input class="sm" style="width:6em" type="number" data-k="xp" value="2700"><small>/ 6,500</small>
-<label style="margin-left:auto"><span class="lbl">Inspiration</span> <input type="checkbox" data-k="insp"></label></div>
+<h1 id="hname">Sir Reginald Goodpenny</h1>
+<div id="hclass">Caricamento…</div>
+<small id="hsub"></small><small id="sync"></small>
+<div class="row" style="margin-top:4px" id="hrow"></div>
 </header>
 
-<main>
-<section>
-<div class="row">
- <div class="stat"><b>18</b><span>Armor Class</span></div>
- <div class="stat"><b>0</b><span>Initiative</span></div>
- <div class="stat"><b>25 ft</b><span>Speed</span></div>
- <div class="stat"><b>+2</b><span>Prof. Bonus</span></div>
-</div>
-<div class="row">
- <div class="stat"><b id="left">35</b><span>PF rimanenti / 35</span></div>
- <div class="stat"><input type="number" id="tmp" data-k="tmp" data-rest="lr" value="0"><span>Temp HP</span></div>
-</div>
-<div class="row">
- <div class="stat"><input type="number" id="dmg" data-k="dmg" data-rest="lr" value="0"><span>Danni subiti</span></div>
- <div class="stat"><input type="number" id="add" inputmode="numeric" placeholder="+"><span>Aggiungi danni</span></div>
- <div class="stat"><input type="number" id="cure" inputmode="numeric" placeholder="−"><span>Cura danni</span></div>
-</div>
-<div class="row"><span class="lbl">Hit Dice</span>
- <span>d10+2 <span data-bub="hd10" data-n="3" class="hd"></span></span>
- <span>d8+2 <span data-bub="hd8" data-n="1" class="hd"></span></span></div>
-<div class="row"><span class="lbl">Death saves</span>
- <span>✓ <span data-bub="ds" data-n="3" data-rest="lr" class="death"></span></span>
- <span>✗ <span data-bub="df" data-n="3" data-rest="lr" class="death"></span></span></div>
-<h2>Hit Points &amp; Combat</h2>
-</section>
-
-<section>
-<table>
-<tr><th>Spell slots</th><th>Used</th><th></th></tr>
-<tr><td>1st level <span class="d">(Paladin)</span></td><td><span data-bub="s1" data-n="3" data-rest="lr"></span></td><td class="d">LR</td></tr>
-<tr><td>1st level <span class="d">(Pact Magic)</span></td><td><span data-bub="pact" data-n="1" data-rest="sr"></span></td><td class="d">SR</td></tr>
-<tr><th>Limited features</th><th>Used</th><th></th></tr>
-<tr><td>Divine Sense</td><td><span data-bub="dsense" data-n="4" data-rest="lr"></span></td><td class="d">LR</td></tr>
-<tr><td>Channel Divinity</td><td><span data-bub="cd" data-n="1" data-rest="sr"></span></td><td class="d">SR</td></tr>
-<tr><td>Hexblade's Curse</td><td><span data-bub="curse" data-n="1" data-rest="sr"></span></td><td class="d">SR</td></tr>
-<tr><td>Lay on Hands <span class="d">(points left / 15)</span></td><td><input class="sm" type="number" data-k="loh" data-rest="lr" value="15"></td><td class="d">LR</td></tr>
-</table>
-<div class="row"><label><input type="checkbox" data-k="conc" data-rest="sr"> Concentration</label><input type="text" data-k="concOn" placeholder="on…" style="flex:1;width:auto"></div>
-<div class="d">Spell save DC <b>13</b> · Spell attack <b>+5</b> · Charisma</div>
-<h2>Spell Slots &amp; Limited Features</h2>
-</section>
-
-<section class="wide">
-<table>
-<tr><th>Attack</th><th>To hit</th><th>Damage</th><th>Range</th></tr>
-<tr><td>Hexblade Longsword<div class="d">Cha · Versatile (1d10)</div></td><td class="n">+5</td><td class="n">1d8+5 slash</td><td>Melee</td></tr>
-<tr><td>Hexblade Longsword (Curse)<div class="d">Versatile (1d10); Crit on 19-20</div></td><td class="n">+5</td><td class="n">1d8+7 slash</td><td>Melee</td></tr>
-<tr><td>Eldritch Blast<div class="d">Each d10 is a separate beam requiring separate rolls</div></td><td class="n">+5</td><td class="n">1d10 force</td><td>120 ft</td></tr>
-<tr><td>Booming Blade<div class="d">With melee weapon attack. First damage added to the attack; second to the target if it moves next round</div></td><td class="n">—</td><td class="n">0 / 1d8 thunder</td><td>5 ft</td></tr>
-<tr><td>Divine Smite<div class="d">On melee hit, expend a slot. +1d8 per slot level above 1st, +1d8 vs undead/fiends</div></td><td class="n">—</td><td class="n">+2d8 radiant</td><td></td></tr>
-</table>
-<h2>Attacks: Weapons &amp; Cantrips</h2>
-</section>
-
-<section>
-<div><b>Actions:</b> Divine Sense · Lay on Hands</div>
-<div><b>Bonus actions:</b> Channel Divinity: Peerless Athlete · Channel Divinity: Inspiring Smite (2d8+3 temp HP) · Hexblade's Curse</div>
-<div><b>Reactions:</b> Shield (spell)</div>
-<h2>Actions</h2>
-</section>
-
-<section class="wide">
-<table>
-<tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>
-<tr><th colspan="4">Paladin — 1st level</th></tr>
-<tr><td>Bless<div class="d">3+1/SL creatures can add 1d4 on every attack roll or saving throw during the duration · V,S,M</div></td><td>1 a</td><td>30 ft</td><td>Conc, 1 min</td></tr>
-<tr><td>Command<div class="d">1+1/SL crea, each max 30 ft apart, Wis save or follow one word command, e.g. approach, drop, flee, halt · V</div></td><td>1 a</td><td>60 ft</td><td>1 rnd</td></tr>
-<tr><td>Cure Wounds<div class="d">1 living creature heals 1d8+1d8/SL+3 HP · V,S</div></td><td>1 a</td><td>Touch</td><td>Instant</td></tr>
-<tr><td>Guiding Bolt<div class="d">Spell attack for 4d6+1d6/SL Radiant dmg and next attack against target has advantage · V,S</div></td><td>1 a</td><td>120 ft</td><td>1 rnd</td></tr>
-<tr><td>Heroism<div class="d">1+1/SL crea immune to fear, gain 3 temp HP at start of each turn as spell lasts · V,S</div></td><td>1 a</td><td>Touch</td><td>Conc, 1 min</td></tr>
-<tr><td>Shield of Faith<div class="d">1 creature gains +2 AC for the duration · V,S,M</div></td><td>1 bns</td><td>60 ft</td><td>Conc, 10 min</td></tr>
-<tr><th colspan="4">Warlock — Cantrips</th></tr>
-<tr><td>Booming Blade<div class="d">Melee wea atk with cast; hit: 0d8 Thunder dmg, if it moves next round +1d8; +1d8 at CL5, 11, &amp; 17 · S,M</div></td><td>1 a</td><td>S:5-ft rad</td><td>1 round</td></tr>
-<tr><td>Eldritch Blast<div class="d">Spell attack beam 1d10 Force damage; beams can be combined or split · V,S</div></td><td>1 a</td><td>120 ft</td><td>Instant</td></tr>
-<tr><th colspan="4">Warlock — 1st level</th></tr>
-<tr><td>Armor of Agathys<div class="d">5+5/SL temp HP; as long as temp HP last any crea that hits in melee takes 5+5/SL Cold dmg · V,S,M</div></td><td>1 a</td><td>Self</td><td>1 h</td></tr>
-<tr><td>Shield<div class="d">If hit by attack +5 AC until start of next turn; or stop Magic Missile spell from doing any dmg to me · V,S</div></td><td>1 rea</td><td>Self</td><td>1 rnd</td></tr>
-</table>
-<h2>Spells</h2>
-</section>
-
-<section>
-<div class="row">
- <div class="stat"><span>Str</span><b>+2</b><i>15</i></div><div class="stat"><span>Dex</span><b>0</b><i>10</i></div><div class="stat"><span>Con</span><b>+2</b><i>14</i></div>
- <div class="stat"><span>Int</span><b>−1</b><i>8</i></div><div class="stat"><span>Wis</span><b>0</b><i>10</i></div><div class="stat"><span>Cha</span><b>+3</b><i>16</i></div>
-</div>
-<div><span class="lbl">Saving throws</span> · Str +2 · Dex 0 · Con +2 · Int −1 · <b class="p">Wis +2</b> · <b class="p">Cha +5</b></div>
-<div class="d"><b>Adv. vs.</b> frightened; <b>Immunities:</b> disease · Passive Perception <b>10</b></div>
-<h2>Abilities &amp; Saving Throws</h2>
-</section>
-
-<section>
-<div class="skills">
-<div><b>0</b>Acrobatics</div><div><b>0</b>Animal Handling</div><div><b>−1</b>Arcana</div><div><b>+4</b><span class="p">Athletics</span></div>
-<div><b>+3</b>Deception</div><div><b>−1</b>History</div><div><b>+2</b><span class="p">Insight</span></div><div><b>+5</b><span class="p">Intimidation</span></div>
-<div><b>−1</b>Investigation</div><div><b>0</b>Medicine</div><div><b>−1</b>Nature</div><div><b>0</b>Perception</div>
-<div><b>+3</b>Performance</div><div><b>+5</b><span class="p">Persuasion</span></div><div><b>−1</b>Religion</div><div><b>0</b>Sleight of Hand</div>
-<div><b>0</b>Stealth <span class="d">(disadv.)</span></div><div><b>0</b>Survival</div>
-</div>
-<div class="d"><b>Languages:</b> Common, Halfling · <b>Tools:</b> Dice set, Vehicles (land) · <b>Armor:</b> all, shields · <b>Weapons:</b> simple, martial</div>
-<h2>Skills &amp; Proficiencies</h2>
-</section>
-
-<section class="wide">
-<ul>
-<li><b>Divine Sense</b> [4× per long rest] — As an action, I sense celestials/fiends/undead/consecrated/desecrated within 60 ft until the end of my next turn (type/location if not behind total cover)</li>
-<li><b>Lay on Hands</b> [15 per long rest] — As an action, I use points from my pool to heal a touched living creature; 5 points to neutralize a poison/disease</li>
-<li><b>Divine Smite</b> — When I hit a melee weapon attack, I can expend a spell slot to do +2d8 radiant damage; +1d8 per slot level above 1st and +1d8 against undead/fiends</li>
-<li><b>Dueling Fighting Style</b> — +2 to damage rolls when wielding a melee weapon in one hand and no other weapons</li>
-<li><b>Spellcasting</b> — Prepared paladin spells, Charisma; holy symbol as focus</li>
-<li><b>Divine Health</b> — I am immune to disease</li>
-<li><b>Channel Divinity: Peerless Athlete</b> — Bonus action: adv. on Str (Athletics) &amp; Dex (Acrobatics) checks for 10 min; +10 ft to jumps, double carry/push/drag/lift</li>
-<li><b>Channel Divinity: Inspiring Smite</b> [2d8+3 temp HP] — Bonus action after dealing damage with Divine Smite; distribute the temp HP among creatures within 30 ft, including me</li>
-<li><b>Pact Magic</b> [2 cantrips &amp; 2 spells; 1× level 1 slot] — Charisma; arcane focus; slots regained on a short rest</li>
-<li><b>Hexblade's Curse</b> [1× per short rest] — Bonus action, curse a creature I can see within 30 ft for 1 minute: +2 (prof. bonus) damage vs. target; crit on 19-20 vs. target; if it dies I regain 4 HP (warlock level + Cha mod). Ends if the target dies, I die, or I'm incapacitated</li>
-<li><b>Hex Warrior</b> — Proficiency with medium armor, shields, martial weapons. After a long rest I imbue one weapon I touch (not two-handed): use Charisma instead of Str/Dex with it until my next long rest</li>
-</ul>
-<h2>Class Features</h2>
-</section>
-
-<section>
-<ul>
-<li><b>Lucky</b> — When I roll a 1 on an attack roll, ability check, or saving throw, I can reroll the die and must use the new roll.</li>
-<li><b>Brave</b> — Advantage on saves against being frightened.</li>
-<li><b>Halfling Nimbleness</b> — I can move through the space of any creature of a size larger than me.</li>
-<li><b>Naturally Stealthy</b> — I can attempt to hide even when obscured only by a creature at least one size larger than me.</li>
-<li><b>Military Rank</b> (Soldier) — Soldiers loyal to my former organization still recognize my authority; I can requisition simple equipment or horses and access friendly military camps.</li>
-</ul>
-<h2>Racial Traits &amp; Background</h2>
-</section>
-
-<section>
-<div><span class="lbl">Trait</span> I'm full of inspiring and cautionary tales from my military experience with some relevance to almost every type of combat situation.</div>
-<div><span class="lbl">Ideal</span> Independence: When people obey orders blindly, they affirm a kind of tyranny. (Chaotic)</div>
-<div><span class="lbl">Bond</span> I fight for those who cannot fight for themselves.</div>
-<div><span class="lbl">Flaw</span> I'd rather eat my weapon than admit when I'm wrong.</div>
-<h2>Personality</h2>
-</section>
-
-<section>
-<ul>
-<li><b>Actions over Words.</b> Strive to be known by glorious deeds, not words.</li>
-<li><b>Challenges Are but Tests.</b> Face hardships with courage, and encourage your allies to face them with you.</li>
-<li><b>Hone the Body.</b> Like raw stone, your body must be worked so its potential can be realized.</li>
-<li><b>Discipline the Soul.</b> You must marshal the discipline to overcome failings within yourself that threaten to dim the glory of you and your friends.</li>
-</ul>
-<h2>Tenets of Glory</h2>
-</section>
-
-<section>
-<div class="row">
- <label class="stat"><input type="number" data-k="cp" value="0"><span>CP</span></label><label class="stat"><input type="number" data-k="sp" value="0"><span>SP</span></label>
- <label class="stat"><input type="number" data-k="ep" value="0"><span>EP</span></label><label class="stat"><input type="number" data-k="gp" value="0"><span>GP</span></label>
- <label class="stat"><input type="number" data-k="pp" value="0"><span>PP</span></label>
-</div>
-<textarea data-k="gear" placeholder="Adventuring gear…">Chain Mail
-Shield
-Longsword</textarea>
-<h2>Equipment</h2>
-</section>
-
-<section>
-<textarea data-k="notes" placeholder="Note…"></textarea>
-<h2>Notes</h2>
-</section>
-</main>
+<main></main>
 
 <nav><button id="sr">Riposo breve</button><button id="lr">Riposo lungo</button><button id="bkb" style="flex:0 0 auto">Backup</button></nav>
 
@@ -237,16 +75,100 @@ Longsword</textarea>
 <div class="row" style="margin-top:6px"><button id="bkimp">Importa</button><button id="bkx">Chiudi</button></div>
 </dialog>
 
+<dialog id="lu">
+<div class="lbl" id="lut" style="margin-bottom:6px"></div>
+<div id="lub"></div>
+<div class="row" style="margin-top:8px"><button id="luok">Conferma</button><button id="lux">Annulla</button></div>
+<div class="row" style="margin-top:6px"><button id="ludown" class="sm"></button></div>
+</dialog>
+
 <script>
-const KEY='reginald4', $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-// bubbles: <span data-bub=key data-n=N> -> N checkboxes (checked = used)
-$$('[data-bub]').forEach(s=>{for(let i=0;i<+s.dataset.n;i++){const c=document.createElement('input');c.type='checkbox';c.dataset.k=s.dataset.bub+i;if(s.dataset.rest)c.dataset.rest=s.dataset.rest;s.append(c)}});
-const fields=$$('[data-k]'), val=e=>e.type=='checkbox'?e.checked:e.value, set=(e,v)=>e.type=='checkbox'?e.checked=v:e.value=v;
-const snap=()=>Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)]));
-const MAX=35, dmg=$('#dmg'), calc=()=>$('#left').textContent=MAX-(+dmg.value||0); // remaining HP is computed from damage taken
-const apply=d=>{if('hp' in d&&!('dmg' in d))d={...d,dmg:MAX-d.hp}; // old saves stored current HP
- fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc()};
+const KEY='reginald4', MIN=4, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mod=n=>n>0?'+'+n:n<0?'−'+-n:'0';
+console.assert(mod(2)=='+2'&&mod(-1)=='−1'&&mod(0)=='0'&&esc('a<b&"c"')=='a&lt;b&amp;&quot;c&quot;');
+const val=e=>e.type=='checkbox'?e.checked:e.value, set=(e,v)=>e.type=='checkbox'?e.checked=v:e.value=v;
 const status=t=>$('#sync').textContent=' · '+t;
+
+// ---- data: C = character.json, L = levels/NN.json of the current level
+let C=null, L=null, lvl=MIN, fields=[];
+const getJ=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status));
+const lv=n=>getJ('levels/'+String(n).padStart(2,'0')+'.json');
+
+// ---- drawing
+// used-markers: n round checkboxes saved as id0..id(n-1); checked = used
+const bub=(id,n,rest,cls='')=>`<span class="${cls}">`+Array.from({length:n},(_,i)=>`<input type="checkbox" data-k="${esc(id)}${i}"${rest?` data-rest="${esc(rest)}"`:''}>`).join('')+'</span>';
+const sec=(title,body,wide)=>`<section${wide?' class="wide"':''}>${body}<h2>${esc(title)}</h2></section>`;
+const li=(name,text,extra='')=>`<li><b>${esc(name)}</b>${extra}${text?' — '+esc(text):''}</li>`;
+const AB=['str','dex','con','int','wis','cha'], cap=s=>s[0].toUpperCase()+s.slice(1);
+
+function render(){
+ const sp=L.spellcasting, pers=C.personality||{}, act=L.actions||{};
+ document.title=`${C.name} – Lv ${L.level}`;
+ $('#hname').textContent=C.name;
+ $('#hclass').innerHTML=`${esc(L.classes)} · <b>Level ${L.level}</b>${L.provisional?' <span class="tag">bozza</span>':''}`;
+ $('#hsub').textContent=[C.race,C.background,C.alignment,C.size].filter(Boolean).join(' · ');
+ $('#hrow').innerHTML=`<span class="lbl">XP</span><input class="sm" style="width:6em" type="number" data-k="xp" value="${+L.xp||0}">`+
+  (L.xpNext?`<small>/ ${(+L.xpNext).toLocaleString('en')}</small>`:'')+
+  `<button class="sm" id="lub1">Level up</button><label style="margin-left:auto"><span class="lbl">Inspiration</span> <input type="checkbox" data-k="insp"></label>`;
+ const stat=(v,l)=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`;
+ $('main').innerHTML=[
+  sec('Hit Points & Combat',
+   `<div class="row"><div class="stat" title="${esc(L.acNote)}"><b>${esc(L.ac)}</b><span>Armor Class</span></div>${stat(mod(L.initiative),'Initiative')}${stat(L.speed,'Speed')}${stat(mod(L.prof),'Prof. Bonus')}</div>
+    <div class="row"><div class="stat"><b id="left"></b><span>PF rimanenti / ${+L.hpMax}</span></div>
+     <div class="stat"><input type="number" id="tmp" data-k="tmp" data-rest="lr" value="0"><span>Temp HP</span></div></div>
+    <div class="row"><div class="stat"><input type="number" id="dmg" data-k="dmg" data-rest="lr" value="0"><span>Danni subiti</span></div>
+     <div class="stat"><input type="number" id="add" inputmode="numeric" placeholder="+"><span>Aggiungi danni</span></div>
+     <div class="stat"><input type="number" id="cure" inputmode="numeric" placeholder="−"><span>Cura danni</span></div></div>
+    <div class="row"><span class="lbl">Hit Dice</span>${(L.hitDice||[]).map(h=>`<span>${esc(h.die)}${h.bonus?mod(h.bonus):''} ${bub(h.id,h.n,'','hd')}</span>`).join('')}</div>
+    <div class="row"><span class="lbl">Death saves</span><span>✓ ${bub('ds',3,'lr','death')}</span><span>✗ ${bub('df',3,'lr','death')}</span></div>`),
+  sec('Spell Slots & Limited Features',
+   `<table><tr><th>Spell slots</th><th>Used</th><th></th></tr>`+
+   (L.slots||[]).map(s=>`<tr><td>${esc(s.label)} <span class="d">(${esc(s.source)})</span></td><td>${bub(s.id,s.n,s.rest)}</td><td class="d">${esc(s.rest).toUpperCase()}</td></tr>`).join('')+
+   `<tr><th>Limited features</th><th>Used</th><th></th></tr>`+
+   (L.resources||[]).map(r=>`<tr><td>${esc(r.name)}${r.pool?` <span class="d">(points left / ${+r.pool})</span>`:''}</td><td>`+
+     (r.pool?`<input class="sm" type="number" data-k="${esc(r.id)}" data-rest="${esc(r.rest)}" value="${+r.pool}">`:bub(r.id,r.max,r.rest))+
+     `</td><td class="d">${esc(r.rest).toUpperCase()}</td></tr>`).join('')+`</table>
+    <div class="row"><label><input type="checkbox" data-k="conc" data-rest="sr"> Concentration</label><input type="text" data-k="concOn" placeholder="on…" style="flex:1;width:auto"></div>`+
+   (sp?`<div class="d">Spell save DC <b>${esc(sp.dc)}</b> · Spell attack <b>${mod(sp.attack)}</b> · ${esc(sp.ability)}</div>`:'')),
+  sec('Attacks: Weapons & Cantrips',
+   `<table><tr><th>Attack</th><th>To hit</th><th>Damage</th><th>Range</th></tr>`+
+   (L.attacks||[]).map(a=>`<tr><td>${esc(a.name)}${a.note?`<div class="d">${esc(a.note)}</div>`:''}</td><td class="n">${esc(a.hit||'—')}</td><td class="n">${esc(a.damage)}</td><td>${esc(a.range)}</td></tr>`).join('')+'</table>',1),
+  sec('Actions',[['Actions',act.action],['Bonus actions',act.bonus],['Reactions',act.reaction]].filter(a=>a[1]?.length).map(a=>`<div><b>${a[0]}:</b> ${a[1].map(esc).join(' · ')}</div>`).join('')),
+  sec('Spells',
+   `<table><tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>`+
+   (L.spells||[]).map(g=>`<tr><th colspan="4">${esc(g.group)}</th></tr>`+g.list.map(s=>`<tr><td>${esc(s.name)}<div class="d">${esc([s.desc,s.save&&!/^[–—-]?$/.test(s.save)?'Save: '+s.save:'',s.components].filter(Boolean).join(' · '))}</div></td><td>${esc(s.time)}</td><td>${esc(s.range)}</td><td>${esc(s.duration)}</td></tr>`).join('')).join('')+'</table>',1),
+  sec('Abilities & Saving Throws',
+   `<div class="row">${AB.map(a=>`<div class="stat"><span>${cap(a)}</span><b>${mod(Math.floor((L.abilities[a]-10)/2))}</b><i>${+L.abilities[a]}</i></div>`).join('')}</div>
+    <div><span class="lbl">Saving throws</span> · ${AB.map(a=>(L.saves.proficient||[]).includes(a)?`<b class="p">${cap(a)} ${mod(L.saves[a])}</b>`:`${cap(a)} ${mod(L.saves[a])}`).join(' · ')}</div>
+    <div class="d">${esc(L.defenses)}${L.defenses?' · ':''}Passive Perception <b>${esc(L.passivePerception)}</b></div>`),
+  sec('Skills & Proficiencies',
+   `<div class="skills">${(L.skills||[]).map(s=>`<div><b>${mod(s.mod)}</b><span${s.prof?' class="p"':''}>${esc(s.name)}</span>${s.note?` <span class="d">(${esc(s.note)})</span>`:''}</div>`).join('')}</div>
+    <div class="d">${esc(L.proficiencies)}</div>`),
+  sec('Class Features','<ul>'+(L.features||[]).map(f=>li(f.name,f.text,(f.uses?` [${esc(f.uses)}]`:'')+(f.source?` <span class="d">${esc(f.source)}</span>`:''))).join('')+'</ul>',1),
+  sec('Racial Traits & Background','<ul>'+(C.traits||[]).map(t=>li(t.name,t.text)).join('')+(C.backgroundFeature?li(C.backgroundFeature.name,C.backgroundFeature.text,` <span class="d">${esc(C.background)}</span>`):'')+'</ul>'),
+  sec('Personality',[['Trait',pers.trait],['Ideal',pers.ideal],['Bond',pers.bond],['Flaw',pers.flaw]].filter(p=>p[1]).map(p=>`<div><span class="lbl">${p[0]}</span> ${esc(p[1])}</div>`).join('')),
+  C.tenets?sec(C.tenets.title,'<ul>'+C.tenets.list.map(t=>li(t.name,t.text)).join('')+'</ul>'):'',
+  sec('Equipment',
+   `<div class="row">${['cp','sp','ep','gp','pp'].map(c=>`<label class="stat"><input type="number" data-k="${c}" value="0"><span>${c.toUpperCase()}</span></label>`).join('')}</div>
+    <textarea data-k="gear" placeholder="Adventuring gear…">Chain Mail\nShield\nLongsword</textarea>`),
+  sec('Notes','<textarea data-k="notes" placeholder="Note…"></textarea>')
+ ].join('');
+ fields=$$('[data-k]');
+}
+
+// ---- play state = {t: last change (ms), d: {field: value, lvl}}; old saves were a bare {field: value}
+const norm=o=>o&&typeof o=='object'?('d' in o&&'t' in o?o:{t:0,d:o}):null;
+const fix=d=>{d={...d};if('hp' in d){if(!('dmg' in d))d.dmg=35-d.hp;delete d.hp}return d}; // oldest saves stored current HP (level 4, max 35)
+const readLocal=()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))}catch{return null}};
+const writeLocal=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+let cur=readLocal()||{t:0,d:{}}; cur.d=fix(cur.d);
+const calc=()=>$('#left').textContent=L.hpMax-(+$('#dmg').value||0); // remaining HP is computed from damage taken
+const apply=d=>{fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc()};
+const snap=()=>({...cur.d,...Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)])),lvl}); // keeps values of things not on this level's sheet
+// load level n (l = already fetched data), draw it and put the saved state back on it
+async function show(n,l){[C,l]=await Promise.all([C||getJ('character.json'),l||lv(n)]);L=l;lvl=n;render();apply(cur.d)}
+const fail=e=>{console.error(e);if(!L)$('main').innerHTML='<section class="wide">Dati della scheda non trovati (character.json / levels). Riprova più tardi.</section>'};
 
 // Telegram Mini App: when opened from t.me/SirGoodpenny_bot/sheet, state is kept in the
 // user's Telegram CloudStorage (synced across devices). Elsewhere only localStorage.
@@ -254,11 +176,6 @@ const tg=window.Telegram?.WebApp, inTg=!!tg?.initData;
 const cloud=inTg&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null;
 if(inTg){tg.ready();tg.expand();document.documentElement.dataset.theme=tg.colorScheme;$('#bkdl').hidden=true}
 const ask=(m,f)=>inTg&&tg.isVersionAtLeast('6.2')?tg.showConfirm(m,ok=>ok&&f()):confirm(m)&&f();
-
-// state = {t: last change (ms), d: {field: value}}; old saves were a bare {field: value}
-const norm=o=>o&&typeof o=='object'?('d' in o&&'t' in o?o:{t:0,d:o}):null;
-const readLocal=()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))}catch{return null}};
-const writeLocal=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 
 // CloudStorage values are limited to 4096 chars: the JSON is split into keys c0..c(n-1), count in "n"
 const CH=4000, cs=(m,...a)=>new Promise((ok,ko)=>cloud[m](...a,(e,r)=>e?ko(e):ok(r)));
@@ -269,19 +186,13 @@ let cloudN=0;
 const readCloud=async()=>{const n=+(await cs('getItem','n'))||0;cloudN=n;if(!n)return null;const v=await cs('getItems',keys(0,n));return norm(JSON.parse(keys(0,n).map(k=>v[k]).join('')))};
 const writeCloud=async s=>{const p=chunk(JSON.stringify(s));for(let i=0;i<p.length;i++)await cs('setItem','c'+i,p[i]);await cs('setItem','n',''+p.length);if(cloudN>p.length)await cs('removeItems',keys(p.length,cloudN));cloudN=p.length};
 
-let cur=readLocal(), loaded=!cloud, dirty=false, busy=false, timer;
-if(cur)apply(cur.d);else cur={t:0,d:snap()};
+let loaded=!cloud, dirty=false, busy=false, timer;
 const flush=async()=>{clearTimeout(timer);if(!cloud||!loaded||!dirty||busy)return;busy=true;dirty=false;
  try{await writeCloud(cur);status(dirty?'☁ salvataggio…':'☁ salvato su Telegram')}catch{dirty=true;status('☁ errore, riprovo…')}
  busy=false;if(dirty)timer=setTimeout(flush,3000)};
-const save=()=>{calc();cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
+const save=()=>{if(!L)return;calc();cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
 document.addEventListener('input',save);
 document.addEventListener('visibilitychange',()=>document.hidden&&flush());
-if(!cloud)status(inTg?'💾 aggiorna Telegram per il salvataggio nel cloud':'💾 salvata solo su questo dispositivo');
-else{status('☁ caricamento…');readCloud().then(c=>{
-  if(c&&c.t>=cur.t&&!dirty){cur=c;apply(c.d);writeLocal(c)}else if(!c||c.t<cur.t)dirty=true; // newer local copy (or empty cloud): upload it
-  loaded=true;dirty?flush():status('☁ salvato su Telegram')
- }).catch(()=>{loaded=true;status('☁ cloud non raggiungibile, salvo in locale');if(dirty)flush()})}
 
 // backup: export / import as JSON text or file
 const dlg=$('#bk'),bkt=$('#bkt');
@@ -291,19 +202,49 @@ $('#bkcopy').onclick=()=>{bkt.select();(navigator.clipboard?.writeText(bkt.value
 $('#bkdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkt.value],{type:'application/json'}));a.download='reginald-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
 $('#bkfile').onchange=async e=>{const f=e.target.files[0];if(f)bkt.value=await f.text();e.target.value=''};
 $('#bkimp').onclick=()=>{let s;try{s=norm(JSON.parse(bkt.value))}catch{}if(!s)return alert('Testo di backup non valido');
- ask('Sostituire i dati attuali con il backup?',()=>{apply(s.d);save();dlg.close()})};
+ ask('Sostituire i dati attuali con il backup?',async()=>{cur={t:0,d:fix(s.d)};await show(cur.d.lvl||MIN).catch(fail);save();dlg.close()})};
 
 // damage eats temp HP first; returns [damage taken,tmp]
-const applyDmg=(d,tmp,n)=>{const t=Math.min(tmp,n);return[Math.min(MAX,d+n-t),tmp-t]};
-console.assert(applyDmg(0,5,8)+''=='3,0'&&applyDmg(32,0,9)+''=='35,0'&&applyDmg(25,5,2)+''=='25,3');
+const applyDmg=(d,tmp,n,max)=>{const t=Math.min(tmp,n);return[Math.min(max,d+n-t),tmp-t]};
+console.assert(applyDmg(0,5,8,35)+''=='3,0'&&applyDmg(32,0,9,35)+''=='35,0'&&applyDmg(25,5,2,35)+''=='25,3');
 // "aggiungi danni" / "cura danni" apply on Enter or when leaving the field, then clear
-const tmp=$('#tmp'),add=$('#add'),cure=$('#cure'),take=e=>{const n=Math.max(0,+e.value||0);e.value='';return n};
-add.onchange=()=>{[dmg.value,tmp.value]=applyDmg(+dmg.value||0,+tmp.value||0,take(add));save()};
-cure.onchange=()=>{const n=take(cure);if(n){dmg.value=Math.max(0,(+dmg.value||0)-n);$$('.death input').forEach(c=>c.checked=false)}save()};
+const take=e=>{const n=Math.max(0,+e.value||0);e.value='';return n};
+document.addEventListener('change',e=>{const dmg=$('#dmg'),tmp=$('#tmp');
+ if(e.target.id=='add'){[dmg.value,tmp.value]=applyDmg(+dmg.value||0,+tmp.value||0,take(e.target),L.hpMax);save()}
+ if(e.target.id=='cure'){const n=take(e.target);if(n){dmg.value=Math.max(0,(+dmg.value||0)-n);$$('.death input').forEach(c=>c.checked=false)}save()}});
 
 const reset=k=>$$(`[data-rest=${k}]`).forEach(e=>set(e,e.type=='checkbox'?false:e.defaultValue));
 $('#sr').onclick=()=>ask('Riposo breve?',()=>{reset('sr');save()});
-$('#lr').onclick=()=>ask('Riposo lungo?',()=>{reset('sr');reset('lr');$$('.hd input:checked').slice(0,2).forEach(c=>c.checked=false);save()}); // regain half of 4 hit dice
+$('#lr').onclick=()=>ask('Riposo lungo?',()=>{reset('sr');reset('lr'); // long rest also gives back half of the hit dice (at least 1)
+ $$('.hd input:checked').slice(0,Math.max(1,Math.floor($$('.hd input').length/2))).forEach(c=>c.checked=false);save()});
+
+// ---- level change: uses already marked stay marked (same ids); point pools grow by the difference
+const poolShift=(d,oldL,newL)=>{d={...d};for(const r of newL.resources||[]){const o=(oldL.resources||[]).find(x=>x.id==r.id);
+ if(r.pool&&o?.pool&&d[r.id]!=null)d[r.id]=Math.max(0,Math.min(r.pool,+d[r.id]+r.pool-o.pool))}return d};
+console.assert(poolShift({loh:'7'},{resources:[{id:'loh',pool:15}]},{resources:[{id:'loh',pool:20}]}).loh==12);
+async function setLevel(n,l){l=l||await lv(n);cur.d={...poolShift(snap(),L,l),lvl:n};await show(n,l);save()}
+const lu=$('#lu');let nextL=null;
+async function openLu(){if(!L)return;nextL=await lv(lvl+1).catch(()=>null);
+ $('#lut').textContent=nextL?`Passa al livello ${lvl+1}${nextL.provisional?' (bozza)':''}`:`Livello ${lvl}: non ci sono livelli successivi caricati`;
+ $('#lub').innerHTML=nextL?`<div>${esc(nextL.classes)} · PF massimi ${+L.hpMax} → ${+nextL.hpMax}</div><ul>${(nextL.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
+ $('#luok').hidden=!nextL;$('#ludown').hidden=lvl<=MIN;$('#ludown').textContent=`Torna al livello ${lvl-1}`;lu.showModal()}
+document.addEventListener('click',e=>e.target.id=='lub1'&&openLu());
+$('#lux').onclick=()=>lu.close();
+$('#luok').onclick=()=>setLevel(lvl+1,nextL).then(()=>lu.close(),fail);
+$('#ludown').onclick=()=>setLevel(lvl-1).then(()=>lu.close(),()=>alert('Livello precedente non disponibile'));
+
+// ---- start: draw the saved level, then (in Telegram) take the cloud copy if it is newer
+(async()=>{
+ const first=show(cur.d.lvl||MIN).catch(fail);
+ if(!cloud){status(inTg?'💾 aggiorna Telegram per il salvataggio nel cloud':'💾 salvata solo su questo dispositivo');await first}
+ else{status('☁ caricamento…');
+  try{const [c]=await Promise.all([readCloud(),first]);
+   if(c&&c.t>=cur.t&&!dirty){cur={t:c.t,d:fix(c.d)};writeLocal(cur);(cur.d.lvl||MIN)!=lvl||!L?await show(cur.d.lvl||MIN).catch(fail):apply(cur.d)}else if(!c||c.t<cur.t)dirty=true; // newer local copy (or empty cloud): upload it
+   loaded=true;dirty?flush():status('☁ salvato su Telegram')}
+  catch{await first;loaded=true;status('☁ cloud non raggiungibile, salvo in locale');if(dirty)flush()}}
+ // t.me/SirGoodpenny_bot/sheet?startapp=levelup opens the sheet straight on the level-up prompt
+ if((tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('tgWebAppStartParam'))=='levelup')openLu();
+})();
 </script>
 </body>
 </html>

@@ -41,6 +41,8 @@ td.n{font-weight:700;text-align:center;white-space:nowrap}
 .d{color:var(--mut);font-size:.82rem}
 ul{margin:0;padding-left:1.1em}li{margin-bottom:3px}
 li,td .d{white-space:pre-line}
+summary{cursor:pointer;padding:6px 2px;font-weight:700}
+input[type=checkbox]:disabled{opacity:.45;cursor:default}
 .skills{columns:2;column-gap:12px;font-size:.9rem}
 .skills div{break-inside:avoid;display:flex;gap:6px}
 .skills b{width:1.8em;text-align:right}
@@ -102,12 +104,38 @@ const bub=(id,n,rest,cls='')=>`<span class="${cls}">`+Array.from({length:n},(_,i
 const sec=(title,body,wide)=>`<section${wide?' class="wide"':''}>${body}<h2>${esc(title)}</h2></section>`;
 const li=(name,text,extra='')=>`<li><b>${esc(name)}</b>${extra}${text?' — '+esc(text):''}</li>`;
 // groups = [{group, list:[{name, desc, save, components, time, range, duration}]}]; used by both spell sections
-const spellTable=groups=>`<table><tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>`+
- (groups||[]).map(g=>`<tr><th colspan="4">${esc(g.group)}</th></tr>`+g.list.map(s=>`<tr><td>${esc(s.name)}<div class="d">${esc([s.desc,s.save&&!/^[–—-]?$/.test(s.save)?'Save: '+s.save:'',s.components].filter(Boolean).join(' · '))}</div></td><td>${esc(s.time)}</td><td>${esc(s.range)}</td><td>${esc(s.duration)}</td></tr>`).join('')).join('')+'</table>';
+// with pick (the full list): a "prepared" checkbox per spell, saved as prep-<slug>; always-prepared ones are ticked and locked
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const pickBox=(s,P)=>P.always.has(s.name)?'<input type="checkbox" checked disabled> ':`<input type="checkbox" class="prep" data-n="${esc(s.name)}" data-k="prep-${slug(s.name)}"${P.def.has(s.name)?' checked':''}> `;
+const spellTable=(groups,pick)=>`<table><tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>`+
+ (groups||[]).map(g=>`<tr><th colspan="4">${esc(g.group)}</th></tr>`+g.list.map(s=>`<tr><td>${pick?pickBox(s,pick):''}${esc(s.name)}<div class="d">${esc([s.desc,s.save&&!/^[–—-]?$/.test(s.save)?'Save: '+s.save:'',s.components].filter(Boolean).join(' · '))}</div></td><td>${esc(s.time)}</td><td>${esc(s.range)}</td><td>${esc(s.duration)}</td></tr>`).join('')).join('')+'</table>';
 const AB=['str','dex','con','int','wis','cha'], cap=s=>s[0].toUpperCase()+s.slice(1);
+
+// Preparing spells from the full list (L.spellList). Per spell the data may say "always": true (locked) and
+// "prepared": true (the planner's default pick), and per level "preparedMax"; without those flags they are read
+// from L.spells: a group named "… always prepared" is locked, the other groups made only of list spells are the default picks.
+let P=null;
+function prepInfo(){
+ const list=(L.spellList||[]).flatMap(g=>g.list), inList=new Set(list.map(s=>s.name)), names=gs=>gs.flatMap(g=>g.list.map(s=>s.name)), sp=L.spells||[];
+ const always=new Set(list.some(s=>'always' in s)?list.filter(s=>s.always).map(s=>s.name):names(sp.filter(g=>/always/i.test(g.group))));
+ const choice=g=>g.list.length>0&&g.list.every(s=>inList.has(s.name)&&!always.has(s.name)); // a group of L.spells the player picks himself
+ const def=new Set(list.some(s=>'prepared' in s)?list.filter(s=>s.prepared&&!always.has(s.name)).map(s=>s.name):names(sp.filter(choice)));
+ return {always,def,choice,max:L.preparedMax??def.size};
+}
+// top section = L.spells, with the player-picked groups replaced by what is ticked in the full list
+function drawPrepared(){
+ if(!L?.spellList?.length)return;
+ const on=new Set($$('.prep:checked').map(e=>e.dataset.n)), groups=[];
+ const picked=()=>L.spellList.forEach(g=>{const l=g.list.filter(s=>on.has(s.name));if(l.length)groups.push({group:g.group+' · prepared',list:l})});
+ let done=false;
+ for(const g of L.spells||[]){if(!P.choice(g))groups.push(g);else if(!done){done=true;picked()}}
+ if(!done)picked();
+ $('#sp1').innerHTML=spellTable(groups);$('#prepN').textContent=`${on.size} / ${P.max}`;
+}
 
 function render(){
  const sp=L.spellcasting, pers=C.personality||{}, act=L.actions||{};
+ P=prepInfo();
  document.title=`${C.name} – Lv ${L.level}`;
  $('#hname').textContent=C.name;
  $('#hclass').innerHTML=`${esc(L.classes)} · <b>Level ${L.level}</b>${L.provisional?' <span class="tag">bozza</span>':''}`;
@@ -139,8 +167,8 @@ function render(){
    `<table><tr><th>Attack</th><th>To hit</th><th>Damage</th><th>Range</th></tr>`+
    (L.attacks||[]).map(a=>`<tr><td>${esc(a.name)}${a.note?`<div class="d">${esc(a.note)}</div>`:''}</td><td class="n">${esc(a.hit||'—')}</td><td class="n">${esc(a.damage)}</td><td>${esc(a.range)}</td></tr>`).join('')+'</table>',1),
   sec('Actions',[['Actions',act.action],['Bonus actions',act.bonus],['Reactions',act.reaction]].filter(a=>a[1]?.length).map(a=>`<div><b>${a[0]}:</b> ${a[1].map(esc).join(' · ')}</div>`).join('')),
-  sec('Spells — prepared / known',spellTable(L.spells),1),
-  L.spellList?.length?sec('Spell list — all available',spellTable(L.spellList),1):'', // full class list, below the prepared ones
+  sec('Spells — prepared / known',`<div id="sp1">${spellTable(L.spells)}</div>`,1),
+  L.spellList?.length?sec('Spell list — all available',`<details><summary>Scegli gli incantesimi preparati: <b id="prepN"></b></summary>${spellTable(L.spellList,P)}</details>`,1):'', // full class list, collapsed, below the prepared ones
   sec('Abilities & Saving Throws',
    `<div class="row">${AB.map(a=>`<div class="stat"><span>${cap(a)}</span><b>${mod(Math.floor((L.abilities[a]-10)/2))}</b><i>${+L.abilities[a]}</i></div>`).join('')}</div>
     <div><span class="lbl">Saving throws</span> · ${AB.map(a=>(L.saves.proficient||[]).includes(a)?`<b class="p">${cap(a)} ${mod(L.saves[a])}</b>`:`${cap(a)} ${mod(L.saves[a])}`).join(' · ')}</div>
@@ -167,7 +195,7 @@ const readLocal=()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))}catc
 const writeLocal=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 let cur=readLocal()||{t:0,d:{}}; cur.d=fix(cur.d);
 const calc=()=>$('#left').textContent=L.hpMax-(+$('#dmg').value||0); // remaining HP is computed from damage taken
-const apply=d=>{fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc()};
+const apply=d=>{fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc();drawPrepared()};
 const snap=()=>({...cur.d,...Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)])),lvl}); // keeps values of things not on this level's sheet
 // load level n (l = already fetched data), draw it and put the saved state back on it
 async function show(n,l){[C,l]=await Promise.all([C||getJ('character.json'),l||lv(n)]);L=l;lvl=n;render();apply(cur.d)}
@@ -213,6 +241,7 @@ console.assert(applyDmg(0,5,8,35)+''=='3,0'&&applyDmg(32,0,9,35)+''=='35,0'&&app
 // "aggiungi danni" / "cura danni" apply on Enter or when leaving the field, then clear
 const take=e=>{const n=Math.max(0,+e.value||0);e.value='';return n};
 document.addEventListener('change',e=>{const dmg=$('#dmg'),tmp=$('#tmp');
+ if(e.target.classList.contains('prep'))drawPrepared();
  if(e.target.id=='add'){[dmg.value,tmp.value]=applyDmg(+dmg.value||0,+tmp.value||0,take(e.target),L.hpMax);save()}
  if(e.target.id=='cure'){const n=take(e.target);if(n){dmg.value=Math.max(0,(+dmg.value||0)-n);$$('.death input').forEach(c=>c.checked=false)}save()}});
 

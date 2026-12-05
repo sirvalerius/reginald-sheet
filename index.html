@@ -101,6 +101,9 @@ const lv=n=>getJ('levels/'+String(n).padStart(2,'0')+'.json');
 const bub=(id,n,rest,cls='')=>`<span class="${cls}">`+Array.from({length:n},(_,i)=>`<input type="checkbox" data-k="${esc(id)}${i}"${rest?` data-rest="${esc(rest)}"`:''}>`).join('')+'</span>';
 const sec=(title,body,wide)=>`<section${wide?' class="wide"':''}>${body}<h2>${esc(title)}</h2></section>`;
 const li=(name,text,extra='')=>`<li><b>${esc(name)}</b>${extra}${text?' — '+esc(text):''}</li>`;
+// groups = [{group, list:[{name, desc, save, components, time, range, duration}]}]; used by both spell sections
+const spellTable=groups=>`<table><tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>`+
+ (groups||[]).map(g=>`<tr><th colspan="4">${esc(g.group)}</th></tr>`+g.list.map(s=>`<tr><td>${esc(s.name)}<div class="d">${esc([s.desc,s.save&&!/^[–—-]?$/.test(s.save)?'Save: '+s.save:'',s.components].filter(Boolean).join(' · '))}</div></td><td>${esc(s.time)}</td><td>${esc(s.range)}</td><td>${esc(s.duration)}</td></tr>`).join('')).join('')+'</table>';
 const AB=['str','dex','con','int','wis','cha'], cap=s=>s[0].toUpperCase()+s.slice(1);
 
 function render(){
@@ -136,9 +139,8 @@ function render(){
    `<table><tr><th>Attack</th><th>To hit</th><th>Damage</th><th>Range</th></tr>`+
    (L.attacks||[]).map(a=>`<tr><td>${esc(a.name)}${a.note?`<div class="d">${esc(a.note)}</div>`:''}</td><td class="n">${esc(a.hit||'—')}</td><td class="n">${esc(a.damage)}</td><td>${esc(a.range)}</td></tr>`).join('')+'</table>',1),
   sec('Actions',[['Actions',act.action],['Bonus actions',act.bonus],['Reactions',act.reaction]].filter(a=>a[1]?.length).map(a=>`<div><b>${a[0]}:</b> ${a[1].map(esc).join(' · ')}</div>`).join('')),
-  sec('Spells',
-   `<table><tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>`+
-   (L.spells||[]).map(g=>`<tr><th colspan="4">${esc(g.group)}</th></tr>`+g.list.map(s=>`<tr><td>${esc(s.name)}<div class="d">${esc([s.desc,s.save&&!/^[–—-]?$/.test(s.save)?'Save: '+s.save:'',s.components].filter(Boolean).join(' · '))}</div></td><td>${esc(s.time)}</td><td>${esc(s.range)}</td><td>${esc(s.duration)}</td></tr>`).join('')).join('')+'</table>',1),
+  sec('Spells — prepared / known',spellTable(L.spells),1),
+  L.spellList?.length?sec('Spell list — all available',spellTable(L.spellList),1):'', // full class list, below the prepared ones
   sec('Abilities & Saving Throws',
    `<div class="row">${AB.map(a=>`<div class="stat"><span>${cap(a)}</span><b>${mod(Math.floor((L.abilities[a]-10)/2))}</b><i>${+L.abilities[a]}</i></div>`).join('')}</div>
     <div><span class="lbl">Saving throws</span> · ${AB.map(a=>(L.saves.proficient||[]).includes(a)?`<b class="p">${cap(a)} ${mod(L.saves[a])}</b>`:`${cap(a)} ${mod(L.saves[a])}`).join(' · ')}</div>

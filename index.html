@@ -69,13 +69,13 @@ dialog .row button{flex:1}
  <div class="stat"><b>+2</b><span>Prof. Bonus</span></div>
 </div>
 <div class="row">
- <div class="stat"><input type="number" id="hp" data-k="hp" data-rest="lr" value="35"><span>Current HP / 35</span></div>
+ <div class="stat"><b id="left">35</b><span>PF rimanenti / 35</span></div>
  <div class="stat"><input type="number" id="tmp" data-k="tmp" data-rest="lr" value="0"><span>Temp HP</span></div>
 </div>
 <div class="row">
- <button id="dmg" style="flex:1">− Danno</button>
- <input type="number" id="amt" inputmode="numeric" placeholder="n" style="flex:1;min-width:0">
- <button id="heal" style="flex:1">+ Cura</button>
+ <div class="stat"><input type="number" id="dmg" data-k="dmg" data-rest="lr" value="0"><span>Danni subiti</span></div>
+ <div class="stat"><input type="number" id="add" inputmode="numeric" placeholder="+"><span>Aggiungi danni</span></div>
+ <div class="stat"><input type="number" id="cure" inputmode="numeric" placeholder="−"><span>Cura danni</span></div>
 </div>
 <div class="row"><span class="lbl">Hit Dice</span>
  <span>d10+2 <span data-bub="hd10" data-n="3" class="hd"></span></span>
@@ -243,7 +243,9 @@ const KEY='reginald4', $=s=>document.querySelector(s), $$=s=>[...document.queryS
 $$('[data-bub]').forEach(s=>{for(let i=0;i<+s.dataset.n;i++){const c=document.createElement('input');c.type='checkbox';c.dataset.k=s.dataset.bub+i;if(s.dataset.rest)c.dataset.rest=s.dataset.rest;s.append(c)}});
 const fields=$$('[data-k]'), val=e=>e.type=='checkbox'?e.checked:e.value, set=(e,v)=>e.type=='checkbox'?e.checked=v:e.value=v;
 const snap=()=>Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)]));
-const apply=d=>fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));
+const MAX=35, dmg=$('#dmg'), calc=()=>$('#left').textContent=MAX-(+dmg.value||0); // remaining HP is computed from damage taken
+const apply=d=>{if('hp' in d&&!('dmg' in d))d={...d,dmg:MAX-d.hp}; // old saves stored current HP
+ fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc()};
 const status=t=>$('#sync').textContent=' · '+t;
 
 // Telegram Mini App: when opened from t.me/SirGoodpenny_bot/sheet, state is kept in the
@@ -272,7 +274,7 @@ if(cur)apply(cur.d);else cur={t:0,d:snap()};
 const flush=async()=>{clearTimeout(timer);if(!cloud||!loaded||!dirty||busy)return;busy=true;dirty=false;
  try{await writeCloud(cur);status(dirty?'☁ salvataggio…':'☁ salvato su Telegram')}catch{dirty=true;status('☁ errore, riprovo…')}
  busy=false;if(dirty)timer=setTimeout(flush,3000)};
-const save=()=>{cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
+const save=()=>{calc();cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
 document.addEventListener('input',save);
 document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 if(!cloud)status(inTg?'💾 aggiorna Telegram per il salvataggio nel cloud':'💾 salvata solo su questo dispositivo');
@@ -291,13 +293,13 @@ $('#bkfile').onchange=async e=>{const f=e.target.files[0];if(f)bkt.value=await f
 $('#bkimp').onclick=()=>{let s;try{s=norm(JSON.parse(bkt.value))}catch{}if(!s)return alert('Testo di backup non valido');
  ask('Sostituire i dati attuali con il backup?',()=>{apply(s.d);save();dlg.close()})};
 
-const MAX=35;
-// damage eats temp HP first; returns [hp,tmp]
-const applyDmg=(hp,tmp,n)=>{const t=Math.min(tmp,n);return[Math.max(0,hp-(n-t)),tmp-t]};
-console.assert(applyDmg(35,5,8)+''=='32,0'&&applyDmg(3,0,9)+''=='0,0'&&applyDmg(10,5,2)+''=='10,3');
-const hp=$('#hp'),tmp=$('#tmp'),amt=$('#amt'),n=()=>Math.max(0,+amt.value||0);
-$('#dmg').onclick=()=>{[hp.value,tmp.value]=applyDmg(+hp.value,+tmp.value,n());amt.value='';save()};
-$('#heal').onclick=()=>{if(n()){hp.value=Math.min(MAX,+hp.value+n());$$('.death input').forEach(c=>c.checked=false)}amt.value='';save()};
+// damage eats temp HP first; returns [damage taken,tmp]
+const applyDmg=(d,tmp,n)=>{const t=Math.min(tmp,n);return[Math.min(MAX,d+n-t),tmp-t]};
+console.assert(applyDmg(0,5,8)+''=='3,0'&&applyDmg(32,0,9)+''=='35,0'&&applyDmg(25,5,2)+''=='25,3');
+// "aggiungi danni" / "cura danni" apply on Enter or when leaving the field, then clear
+const tmp=$('#tmp'),add=$('#add'),cure=$('#cure'),take=e=>{const n=Math.max(0,+e.value||0);e.value='';return n};
+add.onchange=()=>{[dmg.value,tmp.value]=applyDmg(+dmg.value||0,+tmp.value||0,take(add));save()};
+cure.onchange=()=>{const n=take(cure);if(n){dmg.value=Math.max(0,(+dmg.value||0)-n);$$('.death input').forEach(c=>c.checked=false)}save()};
 
 const reset=k=>$$(`[data-rest=${k}]`).forEach(e=>set(e,e.type=='checkbox'?false:e.defaultValue));
 $('#sr').onclick=()=>ask('Riposo breve?',()=>{reset('sr');save()});

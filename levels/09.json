@@ -1,11 +1,11 @@
 {
  "level": 9,
- "classes": "Paladin (Oath of Glory) 6, Warlock (Hexblade) 3",
+ "classes": "Paladin (Oath of Glory) 6, Warlock (the Hexblade) 3",
  "xp": 48000,
  "xpNext": 64000,
  "hpMax": 73,
  "ac": 19,
- "acNote": "Splint 17 + Shield 2",
+ "acNote": "Splint + Shield",
  "initiative": 0,
  "speed": "25 ft",
  "prof": 4,
@@ -30,7 +30,7 @@
    "cha"
   ]
  },
- "defenses": "Adv. vs. frightened; Immunities: disease; Adv. on Con saves to maintain concentration; Aura of Protection +3 already included in saves",
+ "defenses": "Adv. vs. frightened; Immunities: disease; Adv. on Con (Concentration) saves",
  "skills": [
   {
    "name": "Acrobatics",
@@ -141,7 +141,7 @@
    "note": ""
   }
  ],
- "proficiencies": "Languages: Common, Halfling; Tools: Dice set, Vehicles (land); Armor: all, shields; Weapons: simple, martial",
+ "proficiencies": "Languages: Common, Halfling; Tools: Dice set, Vehicles (land); Armor: light, medium, heavy, shields; Weapons: simple, martial",
  "hitDice": [
   {
    "id": "hd10",
@@ -211,7 +211,7 @@
   },
   {
    "id": "lucky",
-   "name": "Lucky (feat)",
+   "name": "Lucky",
    "max": 3,
    "rest": "lr"
   }
@@ -219,23 +219,23 @@
  "attacks": [
   {
    "name": "Pact Longsword",
-   "note": "Cha · Versatile (1d10); +1 magic weapon",
+   "note": "Versatile (1d10); Counts as magical · +1 magic weapon",
    "hit": "+8",
    "damage": "1d8+6 slashing",
    "range": "Melee"
   },
   {
    "name": "Pact Longsword (Curse)",
-   "note": "vs. cursed target · Crit on 19-20",
+   "note": "Versatile (1d10); Counts as magical; Crit on 19-20 · +1 magic weapon",
    "hit": "+8",
    "damage": "1d8+10 slashing",
    "range": "Melee"
   },
   {
    "name": "Eldritch Blast",
-   "note": "Each beam is a separate attack roll",
+   "note": "Each d10 is a separate beam requiring separate rolls",
    "hit": "+7",
-   "damage": "2×1d10 force",
+   "damage": "2d10 force",
    "range": "120 ft"
   },
   {
@@ -246,33 +246,13 @@
    "range": "Melee"
   }
  ],
- "actions": {
-  "action": [
-   "Attack (2 per action)",
-   "Divine Sense",
-   "Lay on Hands",
-   "Pact of the Blade (summon weapon)"
-  ],
-  "bonus": [
-   "Channel Divinity: Peerless Athlete",
-   "Channel Divinity: Inspiring Smite",
-   "Hexblade's Curse",
-   "Magic Weapon (spell)",
-   "Misty Step (spell)",
-   "Shield of Faith (spell)"
-  ],
-  "reaction": [
-   "Shield (spell)",
-   "Opportunity attack"
-  ]
- },
  "spells": [
   {
-   "group": "Paladin — Oath (always prepared)",
+   "group": "Paladin — always prepared",
    "list": [
     {
      "name": "Enhance Ability",
-     "desc": "1+1/SL creatures get adv. on checks with one ability; Str, Dex, Con give secondary benefits",
+     "desc": "1+1/SL crea adv. on checks with 1 stat; choosing Str, Dex, Con gives secondary benefits",
      "save": "",
      "time": "1 a",
      "range": "Touch",
@@ -281,16 +261,16 @@
     },
     {
      "name": "Guiding Bolt",
-     "desc": "Spell attack for 4d6+1d6/SL Radiant damage; next attack against the target has advantage",
+     "desc": "Spell attack for 4d6+1d6/SL Radiant dmg and next attack against target has advantage",
      "save": "",
      "time": "1 a",
      "range": "120 ft",
      "components": "V,S",
-     "duration": "1 round"
+     "duration": "1 rnd"
     },
     {
      "name": "Heroism",
-     "desc": "1+1/SL creatures immune to frightened and gain Cha mod temp HP at the start of each of their turns",
+     "desc": "1+1/SL crea immune to fear, gain spellcasting ability modifier temp. HP start of each turn as spell lasts",
      "save": "",
      "time": "1 a",
      "range": "Touch",
@@ -299,7 +279,7 @@
     },
     {
      "name": "Magic Weapon",
-     "desc": "1 nonmagical weapon becomes magical with +1 to attack and damage; SL4: +2, SL6: +3",
+     "desc": "1 nonmagical weapon becomes magical with +1 bonus to attack and damage; SL4: +2, SL6: +3",
      "save": "",
      "time": "1 bns",
      "range": "Touch",
@@ -313,7 +293,7 @@
    "list": [
     {
      "name": "Bless",
-     "desc": "3+1/SL creatures add 1d4 to every attack roll and saving throw",
+     "desc": "3+1/SL creatures can add 1d4 on every attack roll or saving throw during the duration",
      "save": "",
      "time": "1 a",
      "range": "30 ft",
@@ -322,16 +302,16 @@
     },
     {
      "name": "Command",
-     "desc": "1+1/SL creatures, each max 30 ft apart, save or follow a one-word command (approach, drop, flee, grovel, halt)",
+     "desc": "1+1/SL crea, each max 30 ft apart, save or follow one word command, e.g. approach, drop, flee, halt",
      "save": "Wis",
      "time": "1 a",
      "range": "60 ft",
      "components": "V",
-     "duration": "1 round"
+     "duration": "1 rnd"
     },
     {
      "name": "Cure Wounds",
-     "desc": "1 living creature heals 1d8+1d8/SL + Cha mod HP",
+     "desc": "1 living creature heals 1d8+1d8/SL+spellcasting ability modifier HP",
      "save": "",
      "time": "1 a",
      "range": "Touch",
@@ -340,7 +320,7 @@
     },
     {
      "name": "Shield of Faith",
-     "desc": "1 creature gains +2 AC",
+     "desc": "1 creature gains +2 AC for the duration",
      "save": "",
      "time": "1 bns",
      "range": "60 ft",
@@ -354,7 +334,7 @@
    "list": [
     {
      "name": "Aid",
-     "desc": "3 creatures gain 5+5/SL current and maximum HP",
+     "desc": "3 creatures gain 5+5/SL current HP and HP max for the duration",
      "save": "",
      "time": "1 a",
      "range": "30 ft",
@@ -363,7 +343,7 @@
     },
     {
      "name": "Find Steed",
-     "desc": "Summon a loyal steed (celestial, fey or fiend); telepathy within 1 mile; self-targeting spells also affect it while mounted",
+     "desc": "Gain the services of a steed; communicate with each other telepathically; share spells with it; see book",
      "save": "",
      "time": "10 min",
      "range": "30 ft",
@@ -377,16 +357,16 @@
    "list": [
     {
      "name": "Booming Blade",
-     "desc": "Melee weapon attack as part of the cast; on a hit the target takes extra Thunder damage if it willingly moves before my next turn (see Attacks for dice)",
+     "desc": "Melee wea atk with cast; hit: 0d8 Thunder dmg, if it moves next round +1d8; +1d8 at CL5, 11, & 17",
      "save": "",
      "time": "1 a",
-     "range": "Self (5-ft radius)",
-     "components": "S,M",
+     "range": "S:5-ft rad",
+     "components": "S,Mƒ",
      "duration": "1 round"
     },
     {
      "name": "Eldritch Blast",
-     "desc": "Spell attack beam, 1d10 Force damage; beams can be combined or split (see Attacks for number of beams)",
+     "desc": "Spell attack beam 1d10 Force damage; beams can be combined or split; CL5:2, CL11:3, CL17:4 beams",
      "save": "",
      "time": "1 a",
      "range": "120 ft",
@@ -400,7 +380,7 @@
    "list": [
     {
      "name": "Armor of Agathys",
-     "desc": "5+5/SL temp HP; while they last, any creature that hits me in melee takes 5+5/SL Cold damage",
+     "desc": "5+5/SL temp HP; as long as temp HP last any crea that hits in melee takes 5+5/SL Cold dmg",
      "save": "",
      "time": "1 a",
      "range": "Self",
@@ -409,12 +389,12 @@
     },
     {
      "name": "Shield",
-     "desc": "Reaction when hit: +5 AC until the start of my next turn (including against the triggering attack); blocks Magic Missile",
+     "desc": "If hit by attack +5 AC until start of next turn; or stop Magic Missile spell from doing any dmg to me",
      "save": "",
      "time": "1 rea",
      "range": "Self",
      "components": "V,S",
-     "duration": "1 round"
+     "duration": "1 rnd"
     }
    ]
   },
@@ -423,7 +403,7 @@
    "list": [
     {
      "name": "Hold Person",
-     "desc": "1+1/SL humanoids within 30 ft of each other, save or paralyzed; new save at the end of each of their turns",
+     "desc": "1+1/SL humanoids, within 30 ft of each other, save or paralyzed; extra save at end of each turn",
      "save": "Wis",
      "time": "1 a",
      "range": "60 ft",
@@ -432,7 +412,7 @@
     },
     {
      "name": "Misty Step",
-     "desc": "I teleport 30 ft to an unoccupied space I can see",
+     "desc": "I teleport 30 feet to an unoccupied space I can see",
      "save": "",
      "time": "1 bns",
      "range": "Self",
@@ -442,108 +422,368 @@
    ]
   }
  ],
+ "spellList": [
+  {
+   "group": "Paladin — 1st level",
+   "list": [
+    {
+     "name": "Bless",
+     "desc": "3+1/SL creatures can add 1d4 on every attack roll or saving throw during the duration",
+     "save": "",
+     "time": "1 a",
+     "range": "30 ft",
+     "components": "V,S,M",
+     "duration": "Conc, 1 min"
+    },
+    {
+     "name": "Ceremony",
+     "desc": "Perform religious ceremony on target(s) within 10 ft throughout the casting; see book (25gp cons.)",
+     "save": "",
+     "time": "1 h",
+     "range": "Touch",
+     "components": "V,S,M†",
+     "duration": "Instantaneous"
+    },
+    {
+     "name": "Command",
+     "desc": "1+1/SL crea, each max 30 ft apart, save or follow one word command, e.g. approach, drop, flee, halt",
+     "save": "Wis",
+     "time": "1 a",
+     "range": "60 ft",
+     "components": "V",
+     "duration": "1 rnd"
+    },
+    {
+     "name": "Compelled Duel",
+     "desc": "1 crea save or dis. on attacks vs. not-me and save if moving more than 30 ft away",
+     "save": "Wis",
+     "time": "1 bns",
+     "range": "30 ft",
+     "components": "V",
+     "duration": "Conc, 1 min"
+    },
+    {
+     "name": "Cure Wounds",
+     "desc": "1 living creature heals 1d8+1d8/SL+spellcasting ability modifier HP",
+     "save": "",
+     "time": "1 a",
+     "range": "Touch",
+     "components": "V,S",
+     "duration": "Instantaneous"
+    },
+    {
+     "name": "Detect Evil and Good",
+     "desc": "Know if aberration, celestial, elemental, fey, fiend, undead, and des-/consecrated area within 30 ft",
+     "save": "",
+     "time": "1 a",
+     "range": "Self",
+     "components": "V,S",
+     "duration": "Conc, 10 min"
+    },
+    {
+     "name": "Detect Magic",
+     "desc": "Know presence of magic within 30 ft; 1 a to see auras and determine school",
+     "save": "",
+     "time": "1 a",
+     "range": "Self",
+     "components": "V,S",
+     "duration": "Conc, 10 min"
+    },
+    {
+     "name": "Detect Poison and Disease",
+     "desc": "Know presence, location, and type of poisons, poisonous creatures, and diseases within 30 ft",
+     "save": "",
+     "time": "1 a",
+     "range": "Self",
+     "components": "V,S,M",
+     "duration": "Conc, 10 min"
+    },
+    {
+     "name": "Divine Favor",
+     "desc": "My weapon attacks deal an +1d4 Radiant damage for the duration",
+     "save": "",
+     "time": "1 bns",
+     "range": "Self",
+     "components": "V,S",
+     "duration": "Conc, 1 min"
+    },
+    {
+     "name": "Guiding Bolt",
+     "desc": "Spell attack for 4d6+1d6/SL Radiant dmg and next attack against target has advantage",
+     "save": "",
+     "time": "1 a",
+     "range": "120 ft",
+     "components": "V,S",
+     "duration": "1 rnd"
+    },
+    {
+     "name": "Heroism",
+     "desc": "1+1/SL crea immune to fear, gain spellcasting ability modifier temp. HP start of each turn as spell lasts",
+     "save": "",
+     "time": "1 a",
+     "range": "Touch",
+     "components": "V,S",
+     "duration": "Conc, 1 min"
+    },
+    {
+     "name": "Protection from Evil and Good",
+     "desc": "1 crea immune fear/charm/possess by aber./celest./elem./fey/fiends/undead, they also dis. on atks",
+     "save": "",
+     "time": "1 a",
+     "range": "Touch",
+     "components": "V,S,M†",
+     "duration": "Conc, 10 min"
+    },
+    {
+     "name": "Purify Food and Drink",
+     "desc": "5-ft rad of food and drink is rendered free of all poison and disease",
+     "save": "",
+     "time": "1 a",
+     "range": "10 ft",
+     "components": "V,S",
+     "duration": "Instantaneous"
+    },
+    {
+     "name": "Searing Smite",
+     "desc": "Next melee weapon hit +1d6+1d6/SL Fire dmg and target ignites: start of turn save to end or 1d6 dmg",
+     "save": "Con",
+     "time": "1 bns",
+     "range": "Self",
+     "components": "V",
+     "duration": "Conc, 1 min"
+    },
+    {
+     "name": "Shield of Faith",
+     "desc": "1 creature gains +2 AC for the duration",
+     "save": "",
+     "time": "1 bns",
+     "range": "60 ft",
+     "components": "V,S,M",
+     "duration": "Conc, 10 min"
+    },
+    {
+     "name": "Thunderous Smite",
+     "desc": "Next melee weapon hit +2d6 Thunder dmg and save or 10 ft push and prone; audible in 300 ft",
+     "save": "Str",
+     "time": "1 bns",
+     "range": "Self",
+     "components": "V",
+     "duration": "Conc, 1 min"
+    },
+    {
+     "name": "Wrathful Smite",
+     "desc": "Next melee weapon hit +1d6 Psychic dmg and save or frightened; it can take 1 a for extra save",
+     "save": "Wis",
+     "time": "1 bns",
+     "range": "Self",
+     "components": "V",
+     "duration": "Conc, 1 min"
+    }
+   ]
+  },
+  {
+   "group": "Paladin — 2nd level",
+   "list": [
+    {
+     "name": "Aid",
+     "desc": "3 creatures gain 5+5/SL current HP and HP max for the duration",
+     "save": "",
+     "time": "1 a",
+     "range": "30 ft",
+     "components": "V,S,M",
+     "duration": "8 h"
+    },
+    {
+     "name": "Branding Smite",
+     "desc": "Next weapon hit +2d6+1d6/SL Radiant dmg; invisible target becomes visible for spell duration",
+     "save": "",
+     "time": "1 bns",
+     "range": "Self",
+     "components": "V",
+     "duration": "Conc, 1 min"
+    },
+    {
+     "name": "Enhance Ability",
+     "desc": "1+1/SL crea adv. on checks with 1 stat; choosing Str, Dex, Con gives secondary benefits",
+     "save": "",
+     "time": "1 a",
+     "range": "Touch",
+     "components": "V,S,M",
+     "duration": "Conc, 1 h"
+    },
+    {
+     "name": "Find Steed",
+     "desc": "Gain the services of a steed; communicate with each other telepathically; share spells with it; see book",
+     "save": "",
+     "time": "10 min",
+     "range": "30 ft",
+     "components": "V,S",
+     "duration": "Instantaneous"
+    },
+    {
+     "name": "Lesser Restoration",
+     "desc": "1 crea cured of 1 disease, or 1 condition: blinded, deafened, paralyzed, or poisoned",
+     "save": "",
+     "time": "1 a",
+     "range": "Touch",
+     "components": "V,S",
+     "duration": "Instantaneous"
+    },
+    {
+     "name": "Locate Object",
+     "desc": "Learn direction to closest named or described kind or specific object within 1000 ft; see book",
+     "save": "",
+     "time": "1 a",
+     "range": "Self",
+     "components": "V,S,M",
+     "duration": "Conc, 10 min"
+    },
+    {
+     "name": "Magic Weapon",
+     "desc": "1 nonmagical weapon becomes magical with +1 bonus to attack and damage; SL4: +2, SL6: +3",
+     "save": "",
+     "time": "1 bns",
+     "range": "Touch",
+     "components": "V,S",
+     "duration": "Conc, 1 h"
+    },
+    {
+     "name": "Protection from Poison",
+     "desc": "1 crea cured from 1 poison, gains resistance to Poison damage, and adv. on saves vs. being poisoned",
+     "save": "",
+     "time": "1 a",
+     "range": "Touch",
+     "components": "V,S",
+     "duration": "1 h"
+    },
+    {
+     "name": "Zone of Truth",
+     "desc": "15-ft rad all in or enter save or unable to lie; I'm aware if saved or not; crea aware it cannot lie",
+     "save": "Cha",
+     "time": "1 a",
+     "range": "60 ft",
+     "components": "V,S",
+     "duration": "10 min"
+    }
+   ]
+  }
+ ],
+ "actions": {
+  "action": [
+   "Attack (2 per action)",
+   "Divine Sense",
+   "Lay on Hands",
+   "Pact of the Blade"
+  ],
+  "bonus": [
+   "Channel Divinity: Peerless Athlete",
+   "Channel Divinity: Inspiring Smite",
+   "Hexblade's Curse",
+   "Magic Weapon (spell)",
+   "Shield of Faith (spell)",
+   "Misty Step (spell)"
+  ],
+  "reaction": [
+   "Shield (spell)",
+   "Opportunity attack"
+  ]
+ },
  "features": [
   {
    "name": "Divine Sense",
    "source": "Paladin 1",
    "uses": "4× per long rest",
-   "text": "As an action, I sense celestials/fiends/undead/consecrated/desecrated within 60 ft until the end of my next turn (type/location if not behind total cover)"
+   "text": "As an action, I sense celestials/fiends/undead/consecrated/desecrated within 60 ft\nUntil the end of my next turn, I sense the type/location if it is not behind total cover"
   },
   {
    "name": "Lay on Hands",
    "source": "Paladin 1",
    "uses": "30 per long rest",
-   "text": "As an action, I use points from my pool to heal a touched living creature; 5 points to neutralize a poison/disease"
-  },
-  {
-   "name": "Divine Smite",
-   "source": "Paladin 2",
-   "uses": "",
-   "text": "When I hit with a melee weapon attack, I can expend a spell slot to do +2d8 radiant damage; +1d8 per slot level above 1st (max 5d8) and +1d8 against undead/fiends"
+   "text": "As an action, I can use points in my pool to heal a touched, living creature's hit points\nI can neutralize poisons/diseases instead at a cost of 5 points per affliction"
   },
   {
    "name": "Dueling Fighting Style",
    "source": "Paladin 2",
    "uses": "",
-   "text": "+2 to damage rolls when wielding a melee weapon in one hand and no other weapons (already included)"
+   "text": "+2 to damage rolls when wielding a melee weapon in one hand and no other weapons"
   },
   {
    "name": "Spellcasting",
    "source": "Paladin 2",
    "uses": "",
-   "text": "Prepared paladin spells (6 + oath spells), Charisma; holy symbol as focus"
+   "text": "I can cast prepared paladin spells, using Charisma as my spellcasting ability\nI can use a holy symbol as a spellcasting focus for my paladin spells"
+  },
+  {
+   "name": "Divine Smite",
+   "source": "Paladin 2",
+   "uses": "",
+   "text": "When I hit a melee weapon attack, I can expend a spell slot to do +2d8 radiant damage\nThis increases by +1d8 for each spell slot level above 1st and +1d8 against undead/fiends"
   },
   {
    "name": "Divine Health",
    "source": "Paladin 3",
    "uses": "",
-   "text": "I am immune to disease"
+   "text": "I am immune to disease, thanks to the power of my faith"
   },
   {
    "name": "Channel Divinity: Peerless Athlete",
-   "source": "Glory 3",
+   "source": "Oath of Glory 3",
    "uses": "",
-   "text": "Bonus action: adv. on Str (Athletics) & Dex (Acrobatics) checks for 10 min; +10 ft to jumps, double carry/push/drag/lift"
+   "text": "As a bonus action, I can get adv. on Str (Athletics) & Dex (Acrobatics) checks for 10 min\nIn that time, I also add +10 ft to jumps, and double what I can carry, push, drag, & lift"
   },
   {
    "name": "Channel Divinity: Inspiring Smite",
-   "source": "Glory 3",
-   "uses": "2d8+6 temp HP",
-   "text": "Bonus action after dealing damage with Divine Smite; distribute the temp HP among creatures within 30 ft, including me"
-  },
-  {
-   "name": "Extra Attack",
-   "source": "Paladin 5",
-   "uses": "",
-   "text": "I can attack twice whenever I take the Attack action"
+   "source": "Oath of Glory 3",
+   "uses": "2d8 + 6 temporary HP",
+   "text": "As a bonus action after dealing damage with Divine Smite, I can grant temporary HP\nI distribute the temporary HP how I choose across creatures within 30 ft, including me"
   },
   {
    "name": "Aura of Protection",
    "source": "Paladin 6",
-   "uses": "10-ft aura",
-   "text": "While I'm conscious, allies within 10 ft and I add +3 (Cha mod) to all saving throws (already included in my saves)"
+   "uses": "10-foot aura",
+   "text": "While I'm conscious, allies within range and I can add my Cha mod (min 1) to saves"
   },
   {
    "name": "Pact Magic",
    "source": "Warlock 1",
-   "uses": "2 cantrips & 4 spells; 2× level 2 slot",
-   "text": "Charisma; arcane focus; slots regained on a short rest"
+   "uses": "2 cantrips & 4 spells; 2× level 2 spell slot",
+   "text": "I can cast warlock cantrips/spells that I know, using Charisma as my spellcasting ability\nI can use an arcane focus as a spellcasting focus for my warlock spells\nI regain these spell slots on a short rest"
   },
   {
    "name": "Hexblade's Curse",
-   "source": "Hexblade 1",
+   "source": "the Hexblade 1",
    "uses": "1× per short rest",
-   "text": "Bonus action, curse a creature I can see within 30 ft for 1 minute: +4 (prof. bonus) damage vs. target; crit on 19-20 vs. target; if it dies I regain 6 HP (warlock level + Cha mod). Ends if the target dies, I die, or I'm incapacitated"
+   "text": "As a bonus action, I can curse a creature I can see within 30 ft of me for 1 minute\n• I add my proficiency bonus to damage rolls against the cursed target\n• My attack rolls against the curse target score a critical hit on a roll of 19 and 20\n• If the target dies while cursed, I regain HP equal to my warlock level + Cha mod\nThe curse ends after 1 minute, when the target dies, I die, or I'm incapacitated"
   },
   {
    "name": "Hex Warrior",
-   "source": "Hexblade 1",
+   "source": "the Hexblade 1",
    "uses": "",
-   "text": "Proficiency with medium armor, shields, martial weapons. After a long rest I imbue one weapon I touch (not two-handed): use Charisma instead of Str/Dex with it until my next long rest; also applies to every pact weapon"
-  },
-  {
-   "name": "Eldritch Mind",
-   "source": "Invocation",
-   "uses": "",
-   "text": "Advantage on Constitution saving throws to maintain concentration on a spell"
+   "text": "I gain proficiency with medium armor, shields, and martial weapons\nWhen I finish a long rest, I can imbue one weapon I touch with my will\nUntil my next long rest, I can use it with Charisma instead of Strength or Dexterity\nI have to be proficient with the weapon and it can't have the two-handed property\nThis benefit also works with every weapon from Pact of the Blade, with no restriction"
   },
   {
    "name": "Improved Pact Weapon",
-   "source": "Invocation",
+   "source": "Eldritch Invocation",
    "uses": "",
-   "text": "Any pact weapon I create is a +1 magic weapon (already included) and a spellcasting focus for my warlock spells; I can also conjure a shortbow, longbow, light or heavy crossbow"
+   "text": "I can use any pact weapon I create as my spellcasting focus for warlock spells\nAny pact weapon I create is a +1 magic weapon, if it isn't already a +1 magic weapon\nI can now also conjure a shortbow, longbow, or light or heavy crossbow as my pact weapon"
+  },
+  {
+   "name": "Eldritch Mind",
+   "source": "Eldritch Invocation",
+   "uses": "",
+   "text": "I have advantage on my Constitution saving throws to maintain concentration on a spell"
   },
   {
    "name": "Pact of the Blade",
    "source": "Warlock 3",
    "uses": "",
-   "text": "As an action, I create a pact weapon in my empty hand in any melee form; I'm proficient with it and it counts as magical. It disappears if more than 5 ft away from me for 1 minute. I can bond a magic weapon with a 1-hour ritual"
+   "text": "As an action, I can create a pact weapon in my empty hand; I'm proficient in its use\nI can choose the type of melee weapon every time I create it, and it has those statistics\nThe weapon disappears if it is more than 5 ft away from me for 1 minute\nThe weapon counts as magical; I can transform a magic weapon into my pact weapon\nThis occurs over an hour-long ritual that I can perform during a short rest\nI can use an action to re-summon it in any form and can dismiss it as no action"
   },
   {
    "name": "Lucky",
    "source": "Feat",
    "uses": "3× per long rest",
-   "text": "Spend a luck point to roll an extra d20 for an attack roll, ability check or saving throw of mine, or for an attack roll against me, and choose which die is used"
+   "text": "Use one of three luck points to roll an extra d20 for attacking, being attacked, an ability check, or a saving throw before the outcome is determined. If more than one creature uses luck, no extra dice are rolled. I regain expended luck points when I finish a long rest."
   }
  ],
  "changes": [

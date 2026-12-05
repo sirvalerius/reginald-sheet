@@ -10,21 +10,21 @@
    "text": "When I roll a 1 on an attack roll, ability check, or saving throw, I can reroll the die and must use the new roll."
   },
   {
-   "name": "Brave",
-   "text": "Advantage on saves against being frightened."
-  },
-  {
    "name": "Halfling Nimbleness",
-   "text": "I can move through the space of any creature of a size larger than me."
+   "text": "I can move through the space of any creature that is of a size larger than me."
   },
   {
    "name": "Naturally Stealthy",
-   "text": "I can attempt to hide even when obscured only by a creature at least one size larger than me."
+   "text": "I can attempt to hide even when I am obscured only by a creature that is at least one size larger than me."
+  },
+  {
+   "name": "Brave",
+   "text": "Advantage on saves against being frightened."
   }
  ],
  "backgroundFeature": {
   "name": "Military Rank",
-  "text": "Soldiers loyal to my former organization still recognize my authority; I can requisition simple equipment or horses and access friendly military camps."
+  "text": "I have a military rank from my career as a soldier. Soldiers loyal to my former military organization still recognize my authority and influence. I can invoke my rank to influence soldiers and temporarily requisition simple equipment or horses. I can usually gain access to friendly military encampments and fortresses where my rank is recognized."
  },
  "personality": {
   "trait": "I'm full of inspiring and cautionary tales from my military experience with some relevance to almost every type of combat situation.",

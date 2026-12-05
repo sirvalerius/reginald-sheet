@@ -1,0 +1,56 @@
+{
+ "name": "Sir Reginald Goodpenny di Collebasso",
+ "race": "Lightfoot Halfling",
+ "background": "Soldier",
+ "alignment": "Chaotic Neutral",
+ "size": "Small",
+ "traits": [
+  {
+   "name": "Lucky",
+   "text": "When I roll a 1 on an attack roll, ability check, or saving throw, I can reroll the die and must use the new roll."
+  },
+  {
+   "name": "Brave",
+   "text": "Advantage on saves against being frightened."
+  },
+  {
+   "name": "Halfling Nimbleness",
+   "text": "I can move through the space of any creature of a size larger than me."
+  },
+  {
+   "name": "Naturally Stealthy",
+   "text": "I can attempt to hide even when obscured only by a creature at least one size larger than me."
+  }
+ ],
+ "backgroundFeature": {
+  "name": "Military Rank",
+  "text": "Soldiers loyal to my former organization still recognize my authority; I can requisition simple equipment or horses and access friendly military camps."
+ },
+ "personality": {
+  "trait": "I'm full of inspiring and cautionary tales from my military experience with some relevance to almost every type of combat situation.",
+  "ideal": "Independence: When people obey orders blindly, they affirm a kind of tyranny. (Chaotic)",
+  "bond": "I fight for those who cannot fight for themselves.",
+  "flaw": "I'd rather eat my weapon than admit when I'm wrong."
+ },
+ "tenets": {
+  "title": "Tenets of Glory",
+  "list": [
+   {
+    "name": "Actions over Words",
+    "text": "Strive to be known by glorious deeds, not words."
+   },
+   {
+    "name": "Challenges Are but Tests",
+    "text": "Face hardships with courage, and encourage your allies to face them with you."
+   },
+   {
+    "name": "Hone the Body",
+    "text": "Like raw stone, your body must be worked so its potential can be realized."
+   },
+   {
+    "name": "Discipline the Soul",
+    "text": "You must marshal the discipline to overcome failings within yourself that threaten to dim the glory of you and your friends."
+   }
+  ]
+ }
+}

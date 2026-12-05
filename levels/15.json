@@ -142,7 +142,6 @@
   }
  ],
  "proficiencies": "Languages: Common, Halfling; Tools: Dice set, Vehicles (land); Armor: light, medium, heavy, shields; Weapons: simple, martial",
- "provisional": true,
  "hitDice": [
   {
    "id": "hd10",

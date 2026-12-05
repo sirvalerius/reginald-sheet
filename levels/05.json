@@ -371,7 +371,8 @@
      "time": "1 a",
      "range": "30 ft",
      "components": "V,S,M",
-     "duration": "Conc, 1 min"
+     "duration": "Conc, 1 min",
+     "prepared": true
     },
     {
      "name": "Ceremony",
@@ -389,7 +390,8 @@
      "time": "1 a",
      "range": "60 ft",
      "components": "V",
-     "duration": "1 rnd"
+     "duration": "1 rnd",
+     "prepared": true
     },
     {
      "name": "Compelled Duel",
@@ -407,7 +409,8 @@
      "time": "1 a",
      "range": "Touch",
      "components": "V,S",
-     "duration": "Instantaneous"
+     "duration": "Instantaneous",
+     "prepared": true
     },
     {
      "name": "Detect Evil and Good",
@@ -452,7 +455,8 @@
      "time": "1 a",
      "range": "120 ft",
      "components": "V,S",
-     "duration": "1 rnd"
+     "duration": "1 rnd",
+     "always": true
     },
     {
      "name": "Heroism",
@@ -461,7 +465,8 @@
      "time": "1 a",
      "range": "Touch",
      "components": "V,S",
-     "duration": "Conc, 1 min"
+     "duration": "Conc, 1 min",
+     "always": true
     },
     {
      "name": "Protection from Evil and Good",
@@ -470,7 +475,8 @@
      "time": "1 a",
      "range": "Touch",
      "components": "V,S,M†",
-     "duration": "Conc, 10 min"
+     "duration": "Conc, 10 min",
+     "prepared": true
     },
     {
      "name": "Purify Food and Drink",
@@ -497,7 +503,8 @@
      "time": "1 bns",
      "range": "60 ft",
      "components": "V,S,M",
-     "duration": "Conc, 10 min"
+     "duration": "Conc, 10 min",
+     "prepared": true
     },
     {
      "name": "Thunderous Smite",
@@ -520,6 +527,7 @@
    ]
   }
  ],
+ "preparedMax": 5,
  "actions": {
   "action": [
    "Attack",

@@ -131,6 +131,7 @@ function drawPrepared(){
  for(const g of L.spells||[]){if(!P.choice(g))groups.push(g);else if(!done){done=true;picked()}}
  if(!done)picked();
  $('#sp1').innerHTML=spellTable(groups);$('#prepN').textContent=`${on.size} / ${P.max}`;
+ $$('.prep').forEach(e=>e.disabled=!e.checked&&on.size>=P.max); // at the maximum: nothing more can be ticked until one is unticked
 }
 
 function render(){

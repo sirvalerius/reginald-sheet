@@ -42,6 +42,7 @@ td.n{font-weight:700;text-align:center;white-space:nowrap}
 ul{margin:0;padding-left:1.1em}li{margin-bottom:3px}
 li,td .d{white-space:pre-line}
 summary{cursor:pointer;padding:6px 2px;font-weight:700}
+select{font:inherit;font-size:.75rem;color:inherit;background:var(--fill);border:0;border-radius:4px;padding:2px;max-width:100%;margin-top:2px}
 input[type=checkbox]:disabled{opacity:.45;cursor:default}
 .skills{columns:2;column-gap:12px;font-size:.9rem}
 .skills div{break-inside:avoid;display:flex;gap:6px}
@@ -109,6 +110,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const pickBox=(s,P)=>P.always.has(s.name)?'<input type="checkbox" checked disabled> ':`<input type="checkbox" class="prep" data-n="${esc(s.name)}" data-k="prep-${slug(s.name)}"${P.def.has(s.name)?' checked':''}> `;
 const spellTable=(groups,pick)=>`<table><tr><th>Spell</th><th>Time</th><th>Range</th><th>Duration</th></tr>`+
  (groups||[]).map(g=>`<tr><th colspan="4">${esc(g.group)}</th></tr>`+g.list.map(s=>`<tr><td>${pick?pickBox(s,pick):''}${esc(s.name)}<div class="d">${esc([s.desc,s.save&&!/^[–—-]?$/.test(s.save)?'Save: '+s.save:'',s.components].filter(Boolean).join(' · '))}</div></td><td>${esc(s.time)}</td><td>${esc(s.range)}</td><td>${esc(s.duration)}</td></tr>`).join('')).join('')+'</table>';
+const ARMORS=[['Chain mail',16],['Splint',17],['Plate',18]]; // first = default, the one the level data are computed with
 const AB=['str','dex','con','int','wis','cha'], cap=s=>s[0].toUpperCase()+s.slice(1);
 
 // Preparing spells from the full list (L.spellList). Per spell the data may say "always": true (locked) and
@@ -147,7 +149,7 @@ function render(){
  const stat=(v,l)=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`;
  $('main').innerHTML=[
   sec('Hit Points & Combat',
-   `<div class="row"><div class="stat" title="${esc(L.acNote)}"><b>${esc(L.ac)}</b><span>Armor Class</span></div>${stat(mod(L.initiative),'Initiative')}${stat(L.speed,'Speed')}${stat(mod(L.prof),'Prof. Bonus')}</div>
+   `<div class="row"><div class="stat"><b id="acv">${esc(L.ac)}</b><span>Armor Class</span><select data-k="armor" aria-label="Armatura indossata">${ARMORS.map(a=>`<option value="${a[1]}">${a[0]} ${a[1]}</option>`).join('')}</select><i id="acn"></i></div>${stat(mod(L.initiative),'Initiative')}${stat(L.speed,'Speed')}${stat(mod(L.prof),'Prof. Bonus')}</div>
     <div class="row"><div class="stat"><b id="left"></b><span>PF rimanenti / ${+L.hpMax}</span></div>
      <div class="stat"><input type="number" id="tmp" data-k="tmp" data-rest="lr" value="0"><span>Temp HP</span></div></div>
     <div class="row"><div class="stat"><input type="number" id="dmg" data-k="dmg" data-rest="lr" value="0"><span>Danni subiti</span></div>
@@ -195,7 +197,13 @@ const fix=d=>{d={...d};if('hp' in d){if(!('dmg' in d))d.dmg=35-d.hp;delete d.hp}
 const readLocal=()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))}catch{return null}};
 const writeLocal=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 let cur=readLocal()||{t:0,d:{}}; cur.d=fix(cur.d);
-const calc=()=>$('#left').textContent=L.hpMax-(+$('#dmg').value||0); // remaining HP is computed from damage taken
+// worn armour: the level data assume chain mail (base 16), so AC shown = data AC - 16 + base of the chosen armour;
+// shield and any other bonus in the data stay as they are. All three are heavy: nothing else on the sheet changes.
+const armorAc=(ac,base)=>ac-16+base;
+console.assert(armorAc(18,16)==18&&armorAc(18,18)==20&&armorAc(19,17)==20);
+const calc=()=>{$('#left').textContent=L.hpMax-(+$('#dmg').value||0); // remaining HP is computed from damage taken
+ const a=$('[data-k=armor]'),base=+a.value||16;$('#acv').textContent=armorAc(+L.ac,base);
+ $('#acn').textContent=String(L.acNote||'').replace(/^[^+]*/,ARMORS.find(x=>x[1]==base)[0]+' ')}; // note = chosen armour + the rest of the data note ("+ Shield")
 const apply=d=>{fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc();drawPrepared()};
 const snap=()=>({...cur.d,...Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)])),lvl}); // keeps values of things not on this level's sheet
 // load level n (l = already fetched data), draw it and put the saved state back on it

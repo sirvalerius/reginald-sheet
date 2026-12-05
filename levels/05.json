@@ -4,8 +4,8 @@
  "xp": 6500,
  "xpNext": 14000,
  "hpMax": 43,
- "ac": 19,
- "acNote": "Splint + Shield",
+ "ac": 18,
+ "acNote": "Chain mail + Shield",
  "initiative": 0,
  "speed": "25 ft",
  "prof": 3,
@@ -622,7 +622,6 @@
  "changes": [
   "Paladino 4: talento Lucky (3 punti fortuna per riposo lungo)",
   "Bonus di competenza +3: attacchi +6, CD incantesimi 14",
-  "Armatura a strisce (Splint): CA 19",
   "Eldritch Blast: 2 raggi; Booming Blade: 1d8 al colpo, 2d8 se il bersaglio si muove",
   "Un incantesimo preparato in più (5): Protection from Evil and Good",
   "PF massimi 43, Lay on Hands 20"

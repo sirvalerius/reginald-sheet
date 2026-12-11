@@ -44,6 +44,8 @@ li,td .d{white-space:pre-line}
 summary{cursor:pointer;padding:6px 2px;font-weight:700}
 select{font:inherit;font-size:.75rem;color:inherit;background:var(--fill);border:0;border-radius:4px;padding:2px;max-width:100%;margin-top:2px}
 input[type=checkbox]:disabled{opacity:.45;cursor:default}
+input.sw{width:44px;border-radius:13px}
+tr.off td:first-child>*:not(.row){opacity:.45;text-decoration:line-through}
 .skills{columns:2;column-gap:12px;font-size:.9rem}
 .skills div{break-inside:avoid;display:flex;gap:6px}
 .skills b{width:1.8em;text-align:right}
@@ -160,6 +162,10 @@ function render(){
   sec('Spell Slots & Limited Features',
    `<table><tr><th>Spell slots</th><th>Used</th><th></th></tr>`+
    (L.slots||[]).map(s=>`<tr><td>${esc(s.label)} <span class="d">(${esc(s.source)})</span></td><td>${bub(s.id,s.n,s.rest)}</td><td class="d">${esc(s.rest).toUpperCase()}</td></tr>`).join('')+
+   // extra slot given by Alfred (a Tasha mishap): not in the level data, kept at every level; comes back on a short rest like Pact Magic
+   `<tr id="xrow"><td><select data-k="xlv" aria-label="Livello dello slot di Alfred">${['1st','2nd','3rd','4th','5th'].map(l=>`<option>${l}</option>`).join('')}</select> level <span class="d">(da Alfred · Tasha)</span>
+     <div class="row"><label><input type="checkbox" class="sw" data-k="xon" checked> <span class="lbl">Attivo</span></label><button class="sm" id="xdelb" style="margin-left:auto">Elimina</button><input type="checkbox" data-k="xdel" hidden></div></td>
+    <td>${bub('xslot',1,'sr')}</td><td class="d">SR</td></tr>`+
    `<tr><th>Limited features</th><th>Used</th><th></th></tr>`+
    (L.resources||[]).map(r=>`<tr><td>${esc(r.name)}${r.pool?` <span class="d">(points left / ${+r.pool})</span>`:''}</td><td>`+
      (r.pool?`<input class="sm" type="number" data-k="${esc(r.id)}" data-rest="${esc(r.rest)}" value="${+r.pool}">`:bub(r.id,r.max,r.rest))+
@@ -201,7 +207,9 @@ let cur=readLocal()||{t:0,d:{}}; cur.d=fix(cur.d);
 // shield and any other bonus in the data stay as they are. All three are heavy: nothing else on the sheet changes.
 const armorAc=(ac,base)=>ac-16+base;
 console.assert(armorAc(18,16)==18&&armorAc(18,18)==20&&armorAc(19,17)==20);
-const calc=()=>{$('#left').textContent=L.hpMax-(+$('#dmg').value||0); // remaining HP is computed from damage taken
+const xdraw=()=>{const on=$('[data-k=xon]').checked;$('#xrow').hidden=$('[data-k=xdel]').checked; // switched off: kept but greyed and not usable; deleted: gone for good
+ $('#xrow').classList.toggle('off',!on);$('[data-k=xslot0]').disabled=!on};
+const calc=()=>{xdraw();$('#left').textContent=L.hpMax-(+$('#dmg').value||0); // remaining HP is computed from damage taken
  const a=$('[data-k=armor]'),base=+a.value||16;$('#acv').textContent=armorAc(+L.ac,base);
  $('#acn').textContent=String(L.acNote||'').replace(/^[^+]*/,ARMORS.find(x=>x[1]==base)[0]+' ')}; // note = chosen armour + the rest of the data note ("+ Shield")
 const apply=d=>{fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc();drawPrepared()};
@@ -270,6 +278,7 @@ async function openLu(){if(!L)return;nextL=await lv(lvl+1).catch(()=>null);
  $('#lub').innerHTML=nextL?`<div>${esc(nextL.classes)} · PF massimi ${+L.hpMax} → ${+nextL.hpMax}</div><ul>${(nextL.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
  $('#luok').hidden=!nextL;$('#ludown').hidden=lvl<=MIN;$('#ludown').textContent=`Torna al livello ${lvl-1}`;lu.showModal()}
 document.addEventListener('click',e=>e.target.id=='lub1'&&openLu());
+document.addEventListener('click',e=>e.target.id=='xdelb'&&ask('Eliminare per sempre lo slot di Alfred? Non si può annullare.',()=>{$('[data-k=xdel]').checked=true;save()}));
 $('#lux').onclick=()=>lu.close();
 $('#luok').onclick=()=>setLevel(lvl+1,nextL).then(()=>lu.close(),fail);
 $('#ludown').onclick=()=>setLevel(lvl-1).then(()=>lu.close(),()=>alert('Livello precedente non disponibile'));

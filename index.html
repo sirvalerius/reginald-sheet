@@ -162,8 +162,8 @@ function render(){
   sec('Spell Slots & Limited Features',
    `<table><tr><th>Spell slots</th><th>Used</th><th></th></tr>`+
    (L.slots||[]).map(s=>`<tr><td>${esc(s.label)} <span class="d">(${esc(s.source)})</span></td><td>${bub(s.id,s.n,s.rest)}</td><td class="d">${esc(s.rest).toUpperCase()}</td></tr>`).join('')+
-   // extra slot given by Alred (a Tasha mishap): not in the level data, kept at every level; comes back on a short rest like Pact Magic
-   `<tr id="xrow"><td><select data-k="xlv" aria-label="Livello dello slot di Alred">${['1st','2nd','3rd','4th','5th'].map(l=>`<option>${l}</option>`).join('')}</select> level <span class="d">(da Alred · Tasha)</span>
+   // extra slot given by Alred (a Tasha mishap): not in the level data, kept at every level; same level as the Pact Magic slots and back on a short rest like them
+   `<tr id="xrow"><td><span>${esc((L.slots||[]).find(s=>s.id=='pact')?.label||'1st level')}</span> <span class="d">(da Alred · Tasha)</span>
      <div class="row"><label><input type="checkbox" class="sw" data-k="xon" checked> <span class="lbl">Attivo</span></label><button class="sm" id="xdelb" style="margin-left:auto">Elimina</button><input type="checkbox" data-k="xdel" hidden></div></td>
     <td>${bub('xslot',1,'sr')}</td><td class="d">SR</td></tr>`+
    `<tr><th>Limited features</th><th>Used</th><th></th></tr>`+

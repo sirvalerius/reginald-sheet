@@ -30,6 +30,8 @@ input[type=number],input[type=text],textarea{background:var(--fill);border:0;bor
 input[type=number]{text-align:center;font-size:1.3rem;font-weight:700}
 input.sm{width:4.2em;font-size:1rem;padding:3px}
 textarea{min-height:7em;resize:vertical}
+.item{display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--fill)}
+.item .row{flex-wrap:nowrap}.item .iq{width:3em;flex:none}.item label{white-space:nowrap}.item .in{min-width:0}
 button{background:var(--fill);border:2px solid var(--line);border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}
 button.sm{padding:2px 8px;font-size:.8rem}
 input[type=checkbox]{appearance:none;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;margin:0 2px;vertical-align:middle;cursor:pointer}
@@ -189,6 +191,8 @@ function render(){
   sec('Racial Traits & Background','<ul>'+(C.traits||[]).map(t=>li(t.name,t.text)).join('')+(C.backgroundFeature?li(C.backgroundFeature.name,C.backgroundFeature.text,` <span class="d">${esc(C.background)}</span>`):'')+'</ul>'),
   sec('Personality',[['Trait',pers.trait],['Ideal',pers.ideal],['Bond',pers.bond],['Flaw',pers.flaw]].filter(p=>p[1]).map(p=>`<div><span class="lbl">${p[0]}</span> ${esc(p[1])}</div>`).join('')),
   C.tenets?sec(C.tenets.title,'<ul>'+C.tenets.list.map(t=>li(t.name,t.text)).join('')+'</ul>'):'',
+  sec('Oggetti',`<div id="items"></div><input type="hidden" data-k="items" value="[]">
+    <div class="row"><button class="sm" id="iadd">+ Aggiungi oggetto</button><span class="d" style="margin-left:auto">In sintonia <b id="iatt"></b> / 3</span></div>`),
   sec('Equipment',
    `<div class="row">${['cp','sp','ep','gp','pp'].map(c=>`<label class="stat"><input type="number" data-k="${c}" value="0"><span>${c.toUpperCase()}</span></label>`).join('')}</div>
     <textarea data-k="gear" placeholder="Adventuring gear…">Chain Mail\nShield\nLongsword</textarea>`),
@@ -212,7 +216,14 @@ const xdraw=()=>{const on=$('[data-k=xon]').checked;$('#xrow').hidden=$('[data-k
 const calc=()=>{xdraw();$('#left').textContent=L.hpMax-(+$('#dmg').value||0); // remaining HP is computed from damage taken
  const a=$('[data-k=armor]'),base=+a.value||16;$('#acv').textContent=armorAc(+L.ac,base);
  $('#acn').textContent=String(L.acNote||'').replace(/^[^+]*/,ARMORS.find(x=>x[1]==base)[0]+' ')}; // note = chosen armour + the rest of the data note ("+ Shield")
-const apply=d=>{fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc();drawPrepared()};
+// items: a list the player edits in play, saved as one JSON text in the hidden field "items" = [{n: name, q: quantity, a: attuned, d: description}]
+const itemRow=i=>`<div class="item"><div class="row"><input type="text" class="in" placeholder="Oggetto" value="${esc(i.n)}" style="flex:1;width:auto"><input type="number" class="sm iq" value="${+(i.q??1)}" aria-label="Quantità">
+ <label><input type="checkbox" class="ia"${i.a?' checked':''}> <span class="lbl">Sint.</span></label><button class="sm idel" aria-label="Elimina oggetto">✕</button></div><input type="text" class="idesc" placeholder="Descrizione, cariche, note…" value="${esc(i.d)}"></div>`;
+const readItems=()=>$$('#items .item').map(r=>({n:r.querySelector('.in').value,q:+r.querySelector('.iq').value||0,a:r.querySelector('.ia').checked,d:r.querySelector('.idesc').value}));
+const attN=()=>$('#iatt').textContent=$$('#items .ia:checked').length;
+const keepItems=()=>{$('[data-k=items]').value=JSON.stringify(readItems());attN()};
+const drawItems=()=>{let a=[];try{a=JSON.parse($('[data-k=items]').value)}catch{}$('#items').innerHTML=(Array.isArray(a)?a:[]).map(itemRow).join('');attN()};
+const apply=d=>{fields.forEach(e=>e.dataset.k in d&&set(e,d[e.dataset.k]));calc();drawPrepared();drawItems()};
 const snap=()=>({...cur.d,...Object.fromEntries(fields.map(e=>[e.dataset.k,val(e)])),lvl}); // keeps values of things not on this level's sheet
 // load level n (l = already fetched data), draw it and put the saved state back on it
 async function show(n,l){[C,l]=await Promise.all([C||getJ('character.json'),l||lv(n)]);L=l;lvl=n;render();apply(cur.d)}
@@ -238,7 +249,7 @@ let loaded=!cloud, dirty=false, busy=false, timer;
 const flush=async()=>{clearTimeout(timer);if(!cloud||!loaded||!dirty||busy)return;busy=true;dirty=false;
  try{await writeCloud(cur);status(dirty?'☁ salvataggio…':'☁ salvato su Telegram')}catch{dirty=true;status('☁ errore, riprovo…')}
  busy=false;if(dirty)timer=setTimeout(flush,3000)};
-const save=()=>{if(!L)return;calc();cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
+const save=()=>{if(!L)return;calc();keepItems();cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
 document.addEventListener('input',save);
 document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 
@@ -278,6 +289,9 @@ async function openLu(){if(!L)return;nextL=await lv(lvl+1).catch(()=>null);
  $('#lub').innerHTML=nextL?`<div>${esc(nextL.classes)} · PF massimi ${+L.hpMax} → ${+nextL.hpMax}</div><ul>${(nextL.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
  $('#luok').hidden=!nextL;$('#ludown').hidden=lvl<=MIN;$('#ludown').textContent=`Torna al livello ${lvl-1}`;lu.showModal()}
 document.addEventListener('click',e=>e.target.id=='lub1'&&openLu());
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.id=='iadd'){$('#items').insertAdjacentHTML('beforeend',itemRow({n:'',q:1,a:false,d:''}));save();$('#items .item:last-child .in').focus()}
+ if(t.classList.contains('idel')){const r=t.closest('.item'),n=r.querySelector('.in').value,del=()=>{r.remove();save()};n?ask(`Eliminare "${n}"?`,del):del()}});
 document.addEventListener('click',e=>e.target.id=='xdelb'&&ask('Eliminare per sempre lo slot di Alred? Non si può annullare.',()=>{$('[data-k=xdel]').checked=true;save()}));
 $('#lux').onclick=()=>lu.close();
 $('#luok').onclick=()=>setLevel(lvl+1,nextL).then(()=>lu.close(),fail);

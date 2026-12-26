@@ -78,9 +78,10 @@ dialog .row button{flex:1}
 <dialog id="bk">
 <div class="lbl" style="margin-bottom:6px">Backup della scheda</div>
 <textarea id="bkt" spellcheck="false" style="min-height:10em;font:12px monospace"></textarea>
-<div class="d" style="margin:4px 0 8px">Copia il testo e conservalo; per ripristinare incollalo qui e premi Importa.</div>
+<div class="d" style="margin:4px 0 8px">Copia il testo e conservalo <b>fuori da Telegram</b> (email, note, Drive): se perdi l'account è l'unica copia sicura. Per ripristinare incollalo qui e premi Importa.</div>
 <div class="row"><button id="bkcopy">Copia</button><button id="bkdl">Scarica file</button><label style="flex:1"><input type="file" id="bkfile" accept=".json,application/json" hidden><button type="button" style="width:100%" onclick="this.previousElementSibling.click()">Carica file</button></label></div>
 <div class="row" style="margin-top:6px"><button id="bkimp">Importa</button><button id="bkx">Chiudi</button></div>
+<div class="row" id="bkhr" style="margin-top:10px"><select id="bkh" aria-label="Versioni precedenti" style="flex:1;min-width:0"></select><button id="bkhgo" style="flex:0 0 auto">Ripristina</button></div>
 </dialog>
 
 <dialog id="lu">
@@ -204,9 +205,21 @@ function render(){
 // ---- play state = {t: last change (ms), d: {field: value, lvl}}; old saves were a bare {field: value}
 const norm=o=>o&&typeof o=='object'?('d' in o&&'t' in o?o:{t:0,d:o}):null;
 const fix=d=>{d={...d};if('hp' in d){if(!('dmg' in d))d.dmg=35-d.hp;delete d.hp}return d}; // oldest saves stored current HP (level 4, max 35)
-const readLocal=()=>{try{return norm(JSON.parse(localStorage.getItem(KEY)))}catch{return null}};
-const writeLocal=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
-let cur=readLocal()||{t:0,d:{}}; cur.d=fix(cur.d);
+// a real save has at least one of these fields: anything else is never loaded or imported
+const valid=s=>!!s&&typeof s=='object'&&!!s.d&&typeof s.d=='object'&&['xp','gear','notes','dmg','hp'].some(k=>k in s.d);
+const getLS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const putLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const same=(a,b)=>JSON.stringify(Object.entries(a).sort())==JSON.stringify(Object.entries(b).sort());
+
+// history: a version goes here before anything replaces it (another device, import, level change, long rest, first change of a new day)
+const HMAX=20;
+const addHist=(h,...l)=>{h=[...h];for(const x of l)if(valid(x)&&x.t&&!h.some(y=>same(x.d,y.d)))h.push(x);return h.sort((a,b)=>b.t-a.t).slice(0,HMAX)};
+let hist=addHist([],...[].concat(getLS(KEY+'-hist')||[])), histDirty=true; // true: compare with the cloud's history at the first sync
+const keep=s=>{const h=addHist(hist,s);if(h.length!=hist.length||h.some((x,i)=>x!==hist[i])){hist=h;histDirty=true;putLS(KEY+'-hist',hist)}};
+const readLocal=()=>{const s=norm(getLS(KEY));return valid(s)?s:hist[0]};
+let cur=readLocal()||{t:0,d:{}}; cur={t:cur.t,d:fix(cur.d)};
+// a has lost most of the written text (notes, equipment, items) that b has
+const txt=d=>['notes','gear','items'].reduce((n,k)=>n+String(d[k]??'').length,0), poorer=(a,b)=>txt(b)>150&&txt(a)<txt(b)/2;
 // worn armour: the level data assume chain mail (base 16), so AC shown = data AC - 16 + base of the chosen armour;
 // shield and any other bonus in the data stay as they are. All three are heavy: nothing else on the sheet changes.
 const armorAc=(ac,base)=>ac-16+base;
@@ -236,32 +249,84 @@ const cloud=inTg&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null;
 if(inTg){tg.ready();tg.expand();document.documentElement.dataset.theme=tg.colorScheme;$('#bkdl').hidden=true}
 const ask=(m,f)=>inTg&&tg.isVersionAtLeast('6.2')?tg.showConfirm(m,ok=>ok&&f()):confirm(m)&&f();
 
-// CloudStorage values are limited to 4096 chars: the JSON is split into keys c0..c(n-1), count in "n"
-const CH=4000, cs=(m,...a)=>new Promise((ok,ko)=>cloud[m](...a,(e,r)=>e?ko(e):ok(r)));
+// CloudStorage: values up to 4096 chars, so the JSON is split into chunks. Every document (s = state, h = history) has two
+// slots, A and B: a write goes to the older one and its header {n: chunks, h: hash} is written last, so an interrupted
+// write leaves the other slot intact. Keys "n" and "c0".. are the old single-copy format: only read, never written.
+const CH=4000, cs=(m,...a)=>new Promise((ok,ko)=>{setTimeout(()=>ko(Error('timeout')),10000);cloud[m](...a,(e,r)=>e?ko(e):ok(r))});
 const chunk=s=>{const o=[];for(let i=0;i<s.length;i+=CH)o.push(s.slice(i,i+CH));return o};
-const keys=(a,b)=>Array.from({length:b-a},(_,i)=>'c'+(a+i));
-console.assert(chunk('x'.repeat(8001)).length==3&&chunk('x'.repeat(4000)).length==1&&keys(1,3)+''=='c1,c2');
-let cloudN=0;
-const readCloud=async()=>{const n=+(await cs('getItem','n'))||0;cloudN=n;if(!n)return null;const v=await cs('getItems',keys(0,n));return norm(JSON.parse(keys(0,n).map(k=>v[k]).join('')))};
-const writeCloud=async s=>{const p=chunk(JSON.stringify(s));for(let i=0;i<p.length;i++)await cs('setItem','c'+i,p[i]);await cs('setItem','n',''+p.length);if(cloudN>p.length)await cs('removeItems',keys(p.length,cloudN));cloudN=p.length};
+const keys=(p,n)=>Array.from({length:n},(_,i)=>p+i);
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return h};
+const ascii=v=>JSON.stringify(v).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')); // no emoji cut in half
+console.assert(chunk('x'.repeat(8001)).length==3&&chunk('x'.repeat(4000)).length==1&&keys('c',2)+''=='c0,c1'&&JSON.parse(ascii('è🎲'))=='è🎲');
+const parse=j=>{try{return JSON.parse(j)}catch{return null}};
+const slot={};
+const joined=async(p,n)=>{const v=await cs('getItems',keys(p,n));return keys(p,n).map(k=>v[k]).join('')};
+async function getDoc(p){const m=await cs('getItems',[p+'A',p+'B']);let best=null; // a network error throws: it must never look like an empty cloud
+ for(const x of ['A','B']){const h=parse(m[p+x]);if(!h?.n)continue;const j=await joined(p+x,h.n),v=hash(j)==h.h?parse(j):null;if(v&&(!best||v.t>best.t)){best=v;slot[p]=x}}
+ return best}
+async function putDoc(p,v){const x=slot[p]=='A'?'B':'A',c=chunk(ascii(v));await cs('setItem',p+x,'0');
+ for(let i=0;i<c.length;i++)await cs('setItem',p+x+i,c[i]);
+ await cs('setItem',p+x,JSON.stringify({n:c.length,h:hash(c.join(''))}));slot[p]=x}
+let old; // old-format copy, read once
+async function readCloud(){if(old===undefined){const n=+(await cs('getItem','n'))||0;old=n?norm(parse(await joined('c',n))):null}
+ return [await getDoc('s'),old].filter(valid).sort((a,b)=>b.t-a.t)[0]||null}
 
-let loaded=!cloud, dirty=false, busy=false, timer;
-const flush=async()=>{clearTimeout(timer);if(!cloud||!loaded||!dirty||busy)return;busy=true;dirty=false;
- try{await writeCloud(cur);status(dirty?'☁ salvataggio…':'☁ salvato su Telegram')}catch{dirty=true;status('☁ errore, riprovo…')}
- busy=false;if(dirty)timer=setTimeout(flush,3000)};
-const save=()=>{if(!L)return;calc();keepItems();cur={t:Date.now(),d:snap()};writeLocal(cur);if(cloud){dirty=true;status('☁ salvataggio…');clearTimeout(timer);timer=setTimeout(flush,700)}};
-document.addEventListener('input',save);
-document.addEventListener('visibilitychange',()=>document.hidden&&flush());
+// base = what this device and the cloud last agreed on. If only one side changed since then, that side wins; if both did,
+// the cloud version is taken with this device's changed fields on top. Without a base the most recent wins.
+let base=getLS(KEY+'-base');if(!valid(base))base=null;
+const setBase=s=>{base={t:s.t,d:s.d};putLS(KEY+'-base',base)};
+const merge=(base,mine,theirs)=>{
+ if(!theirs||base&&theirs.t==base.t)return mine;
+ if(same(mine.d,theirs.d))return theirs;
+ if(!base)return mine.t>theirs.t?mine:theirs;
+ if(same(mine.d,base.d))return theirs;
+ return {t:Math.max(mine.t,theirs.t)+1,d:{...theirs.d,...Object.fromEntries(Object.entries(mine.d).filter(([k,v])=>v!==base.d[k]))}}};
+{const s=(t,d)=>({t,d}),b=s(1,{a:1,b:1});console.assert(merge(b,s(3,{a:2,b:1}),s(2,{a:1,b:5})).d.a==2&&merge(b,s(3,{a:2,b:1}),s(2,{a:1,b:5})).d.b==5
+ &&merge(b,b,s(2,{a:9})).d.a==9&&merge(b,s(3,{a:2}),b).d.a==2&&merge(b,s(3,{a:2}),null).d.a==2&&merge(null,s(3,{a:3}),s(2,{a:2})).d.a==3)}
+
+const guard=on=>{try{inTg&&tg.isVersionAtLeast('6.2')&&(on?tg.enableClosingConfirmation():tg.disableClosingConfirmation())}catch{}};
+let dirty=false, busy=false, again=false, timer;
+const later=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
+async function redraw(){const n=cur.d.lvl||MIN;if(n==lvl&&L)return apply(cur.d);const m=$('main');m.inert=true;try{await show(n)}finally{m.inert=false}}
+async function sync(){
+ if(!cloud||!L)return;if(busy){again=true;return}
+ clearTimeout(timer);busy=true;again=false;
+ try{
+  const theirs=await readCloud(), mine=cur, m=merge(base,mine,theirs); // no await between reading cur and replacing it
+  if(theirs&&theirs.t!=base?.t&&m!==theirs)keep(theirs);
+  if(m!==mine){if(!same(m.d,mine.d))keep(mine);cur={t:m.t,d:fix(m.d)};writeLocal();await redraw();
+   if(m===theirs&&poorer(cur.d,mine.d))ask('Dal cloud è arrivata una scheda con molto meno testo di quella su questo dispositivo. Rimettere quella di questo dispositivo?',()=>restore(mine))}
+  const up=cur;
+  if(!theirs||!same(up.d,theirs.d)){await putDoc('s',up);setBase(up)}else setBase({t:theirs.t,d:up.d});
+  if(histDirty){const h=(await getDoc('h'))?.list||[], all=addHist(hist,...h);histDirty=false;hist=all;putLS(KEY+'-hist',hist);
+   if(all.length!=h.length||all.some((x,i)=>!same(x.d,h[i].d)))try{await putDoc('h',{t:Date.now(),list:all})}catch(e){histDirty=true;throw e}}
+  dirty=cur!==up;if(!dirty){guard(false);status('☁ salvato su Telegram')}
+ }catch(e){console.warn(e);dirty=true;status('⚠ cloud non raggiungibile: salvata solo qui, riprovo…');later(5000)}
+ busy=false;if(again||dirty&&cur.t!=base?.t)later(400)}
+const writeLocal=()=>{const ok=putLS(KEY,cur);if(!ok)status('⚠ questo dispositivo non riesce a salvare: fai un Backup');return ok};
+const day=t=>new Date(t).toDateString();
+const save=()=>{if(!L)return;calc();keepItems();const now=Math.max(Date.now(),cur.t+1),next={t:now,d:snap()};
+ if(cur.t&&(day(cur.t)!=day(now)||poorer(next.d,cur.d)))keep(cur); // the state at the end of the last session, or before a big deletion
+ cur=next;const ok=writeLocal();if(cloud){dirty=true;guard(true);if(ok)status('☁ salvataggio…');later(400)}else if(ok)status(localOnly)};
+const localOnly=inTg?'💾 aggiorna Telegram per il salvataggio nel cloud':'💾 salvata solo su questo dispositivo';
+async function restore(s){keep(cur);cur={t:cur.t,d:fix(s.d)};await redraw().catch(fail);save()}
+document.addEventListener('input',e=>e.target.closest('main,header')&&save());
+document.addEventListener('visibilitychange',()=>(!document.hidden||dirty)&&sync()); // coming back also picks up changes from other devices
+navigator.storage?.persist?.().catch(()=>{});
 
 // backup: export / import as JSON text or file
 const dlg=$('#bk'),bkt=$('#bkt');
-$('#bkb').onclick=()=>{bkt.value=JSON.stringify(cur,null,1);dlg.showModal()};
+const bkMark=()=>{const d=Date.now()-(+getLS(KEY+'-bk')||0)>7*864e5;$('#bkb').textContent=d?'Backup ⚠':'Backup';$('#bkb').title=d?'Nessun backup negli ultimi 7 giorni':''};
+const bkDone=()=>{putLS(KEY+'-bk',Date.now());bkMark()};bkMark();
+$('#bkb').onclick=()=>{bkt.value=JSON.stringify(cur,null,1);$('#bkhr').hidden=!hist.length;
+ $('#bkh').innerHTML=hist.map((s,i)=>`<option value="${i}">${new Date(s.t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})} · liv. ${esc(s.d.lvl||MIN)} · note ${String(s.d.notes||'').length} car.</option>`).join('');dlg.showModal()};
+$('#bkhgo').onclick=()=>{const s=hist[+$('#bkh').value];s&&ask('Ripristinare questa versione? Quella attuale resta nella cronologia.',()=>restore(s).then(()=>dlg.close()))};
 $('#bkx').onclick=()=>dlg.close();
-$('#bkcopy').onclick=()=>{bkt.select();(navigator.clipboard?.writeText(bkt.value)||Promise.reject()).catch(()=>document.execCommand('copy'))};
-$('#bkdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkt.value],{type:'application/json'}));a.download='reginald-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+$('#bkcopy').onclick=()=>{bkt.select();(navigator.clipboard?.writeText(bkt.value)||Promise.reject()).catch(()=>document.execCommand('copy')||Promise.reject()).then(bkDone,()=>{})};
+$('#bkdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkt.value],{type:'application/json'}));a.download='reginald-'+new Date().toISOString().slice(0,10)+'.json';a.click();bkDone()};
 $('#bkfile').onchange=async e=>{const f=e.target.files[0];if(f)bkt.value=await f.text();e.target.value=''};
-$('#bkimp').onclick=()=>{let s;try{s=norm(JSON.parse(bkt.value))}catch{}if(!s)return alert('Testo di backup non valido');
- ask('Sostituire i dati attuali con il backup?',async()=>{cur={t:0,d:fix(s.d)};await show(cur.d.lvl||MIN).catch(fail);save();dlg.close()})};
+$('#bkimp').onclick=()=>{let s;try{s=norm(JSON.parse(bkt.value))}catch{}if(!valid(s))return alert('Testo di backup non valido');
+ ask('Sostituire i dati attuali con il backup?',()=>restore(s).then(()=>dlg.close()))};
 
 // damage eats temp HP first; returns [damage taken,tmp]
 const applyDmg=(d,tmp,n,max)=>{const t=Math.min(tmp,n);return[Math.min(max,d+n-t),tmp-t]};
@@ -275,14 +340,14 @@ document.addEventListener('change',e=>{const dmg=$('#dmg'),tmp=$('#tmp');
 
 const reset=k=>$$(`[data-rest=${k}]`).forEach(e=>set(e,e.type=='checkbox'?false:e.defaultValue));
 $('#sr').onclick=()=>ask('Riposo breve?',()=>{reset('sr');save()});
-$('#lr').onclick=()=>ask('Riposo lungo?',()=>{reset('sr');reset('lr'); // long rest also gives back half of the hit dice (at least 1)
+$('#lr').onclick=()=>ask('Riposo lungo?',()=>{keep(cur);reset('sr');reset('lr'); // long rest also gives back half of the hit dice (at least 1)
  $$('.hd input:checked').slice(0,Math.max(1,Math.floor($$('.hd input').length/2))).forEach(c=>c.checked=false);save()});
 
 // ---- level change: uses already marked stay marked (same ids); point pools grow by the difference
 const poolShift=(d,oldL,newL)=>{d={...d};for(const r of newL.resources||[]){const o=(oldL.resources||[]).find(x=>x.id==r.id);
  if(r.pool&&o?.pool&&d[r.id]!=null)d[r.id]=Math.max(0,Math.min(r.pool,+d[r.id]+r.pool-o.pool))}return d};
 console.assert(poolShift({loh:'7'},{resources:[{id:'loh',pool:15}]},{resources:[{id:'loh',pool:20}]}).loh==12);
-async function setLevel(n,l){l=l||await lv(n);cur.d={...poolShift(snap(),L,l),lvl:n};await show(n,l);save()}
+async function setLevel(n,l){l=l||await lv(n);keep(cur);cur={t:cur.t,d:{...poolShift(snap(),L,l),lvl:n}};await show(n,l);save()}
 const lu=$('#lu');let nextL=null;
 async function openLu(){if(!L)return;nextL=await lv(lvl+1).catch(()=>null);
  $('#lut').textContent=nextL?`Passa al livello ${lvl+1}${nextL.provisional?' (bozza)':''}`:`Livello ${lvl}: non ci sono livelli successivi caricati`;
@@ -297,15 +362,12 @@ $('#lux').onclick=()=>lu.close();
 $('#luok').onclick=()=>setLevel(lvl+1,nextL).then(()=>lu.close(),fail);
 $('#ludown').onclick=()=>setLevel(lvl-1).then(()=>lu.close(),()=>alert('Livello precedente non disponibile'));
 
-// ---- start: draw the saved level, then (in Telegram) take the cloud copy if it is newer
+// ---- start: draw the saved level, then (in Telegram) sync with the cloud
 (async()=>{
- const first=show(cur.d.lvl||MIN).catch(fail);
- if(!cloud){status(inTg?'💾 aggiorna Telegram per il salvataggio nel cloud':'💾 salvata solo su questo dispositivo');await first}
- else{status('☁ caricamento…');
-  try{const [c]=await Promise.all([readCloud(),first]);
-   if(c&&c.t>=cur.t&&!dirty){cur={t:c.t,d:fix(c.d)};writeLocal(cur);(cur.d.lvl||MIN)!=lvl||!L?await show(cur.d.lvl||MIN).catch(fail):apply(cur.d)}else if(!c||c.t<cur.t)dirty=true; // newer local copy (or empty cloud): upload it
-   loaded=true;dirty?flush():status('☁ salvato su Telegram')}
-  catch{await first;loaded=true;status('☁ cloud non raggiungibile, salvo in locale');if(dirty)flush()}}
+ status(cloud?'☁ caricamento…':localOnly);const m=$('main');m.inert=!!cloud; // no typing on a sheet that is about to be replaced (4 s at most)
+ await show(cur.d.lvl||MIN).catch(fail);
+ if(!cur.t&&!base&&L)setBase({t:0,d:snap()}); // blank device: only the fields really changed here will go over the cloud copy
+ await Promise.race([sync(),new Promise(ok=>setTimeout(ok,4000))]);m.inert=false;
  // t.me/SirGoodpenny_bot/sheet?startapp=levelup opens the sheet straight on the level-up prompt
  if((tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('tgWebAppStartParam'))=='levelup')openLu();
 })();

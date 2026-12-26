@@ -82,6 +82,9 @@ dialog .row button{flex:1}
 <div class="row"><button id="bkcopy">Copia</button><button id="bkdl">Scarica file</button><label style="flex:1"><input type="file" id="bkfile" accept=".json,application/json" hidden><button type="button" style="width:100%" onclick="this.previousElementSibling.click()">Carica file</button></label></div>
 <div class="row" style="margin-top:6px"><button id="bkimp">Importa</button><button id="bkx">Chiudi</button></div>
 <div class="row" id="bkhr" style="margin-top:10px"><select id="bkh" aria-label="Versioni precedenti" style="flex:1;min-width:0"></select><button id="bkhgo" style="flex:0 0 auto">Ripristina</button></div>
+<div class="lbl" style="margin:10px 0 4px">Backup automatico fuori da Telegram</div>
+<div class="d" id="bkoff"></div>
+<div class="row" id="bkcr" style="margin-top:4px"><input type="password" id="bkcode" autocomplete="off" placeholder="Codice di recupero" aria-label="Codice di recupero" style="flex:1;min-width:0;width:auto"><button id="bkon" style="flex:0 0 auto">Attiva</button></div>
 </dialog>
 
 <dialog id="lu">
@@ -300,6 +303,7 @@ async function sync(){
   if(!theirs||!same(up.d,theirs.d)){await putDoc('s',up);setBase(up)}else setBase({t:theirs.t,d:up.d});
   if(histDirty){const h=(await getDoc('h'))?.list||[], all=addHist(hist,...h);histDirty=false;hist=all;putLS(KEY+'-hist',hist);
    if(all.length!=h.length||all.some((x,i)=>!same(x.d,h[i].d)))try{await putDoc('h',{t:Date.now(),list:all})}catch(e){histDirty=true;throw e}}
+  await shareCode();
   dirty=cur!==up;if(!dirty){guard(false);status('☁ salvato su Telegram')}
  }catch(e){console.warn(e);dirty=true;status('⚠ cloud non raggiungibile: salvata solo qui, riprovo…');later(5000)}
  busy=false;if(again||dirty&&cur.t!=base?.t)later(400)}
@@ -307,20 +311,41 @@ const writeLocal=()=>{const ok=putLS(KEY,cur);if(!ok)status('⚠ questo disposit
 const day=t=>new Date(t).toDateString();
 const save=()=>{if(!L)return;calc();keepItems();const now=Math.max(Date.now(),cur.t+1),next={t:now,d:snap()};
  if(cur.t&&(day(cur.t)!=day(now)||poorer(next.d,cur.d)))keep(cur); // the state at the end of the last session, or before a big deletion
- cur=next;const ok=writeLocal();if(cloud){dirty=true;guard(true);if(ok)status('☁ salvataggio…');later(400)}else if(ok)status(localOnly)};
+ cur=next;const ok=writeLocal();offLater(3e5);if(cloud){dirty=true;guard(true);if(ok)status('☁ salvataggio…');later(400)}else if(ok)status(localOnly)};
 const localOnly=inTg?'💾 aggiorna Telegram per il salvataggio nel cloud':'💾 salvata solo su questo dispositivo';
 async function restore(s){keep(cur);cur={t:cur.t,d:fix(s.d)};await redraw().catch(fail);save()}
 document.addEventListener('input',e=>e.target.closest('main,header')&&save());
-document.addEventListener('visibilitychange',()=>(!document.hidden||dirty)&&sync()); // coming back also picks up changes from other devices
+document.addEventListener('visibilitychange',()=>{if(document.hidden)offsite();if(!document.hidden||dirty)sync()}); // coming back also picks up changes from other devices
 navigator.storage?.persist?.().catch(()=>{});
+
+// automatic backup outside Telegram: a Cloudflare worker (bot/worker.js) keeps every version. The recovery code is typed once;
+// it is shared with the user's other devices through the Telegram cloud, and works from any account.
+const OFF='https://reginald-levelup.alhazredsh.workers.dev/backup';
+let code=getLS(KEY+'-code')||'', codeSeen=false, offT=getLS(KEY+'-offt')||0, offTimer, offBusy=false;
+const off=async(path='',o={},c=code)=>{const r=await fetch(OFF+path,{...o,headers:{authorization:'Bearer '+c}});if(!r.ok)throw Error(r.status);return r.json()};
+const offMsg=t=>$('#bkoff').textContent=t||(code?'Attivo'+(offT?' · ultima versione salvata: '+new Date(offT).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):''):'Non attivo: inserisci il codice di recupero.');
+const offLater=ms=>{if(code&&!offTimer)offTimer=setTimeout(offsite,ms)}; // at most one version every 5 minutes, plus one when leaving
+async function offsite(){clearTimeout(offTimer);offTimer=0;const s=cur;if(!code||offBusy||!valid(s)||!s.t||s.t==offT)return;offBusy=true;
+ try{await off('',{method:'PUT',body:JSON.stringify(s),keepalive:true});offT=s.t;putLS(KEY+'-offt',offT);bkDone();offMsg()}
+ catch(e){offMsg(e.message=='401'?'⚠ Codice non più valido':'⚠ Ultimo invio non riuscito, riprovo');offLater(6e4)}
+ offBusy=false}
+async function shareCode(){if(codeSeen)return;const c=await cs('getItem','code');
+ if(code){if(c!=code)await cs('setItem','code',code)}else if(c){code=c;putLS(KEY+'-code',c);offMsg()}
+ codeSeen=true;offsite()}
 
 // backup: export / import as JSON text or file
 const dlg=$('#bk'),bkt=$('#bkt');
 const bkMark=()=>{const d=Date.now()-(+getLS(KEY+'-bk')||0)>7*864e5;$('#bkb').textContent=d?'Backup ⚠':'Backup';$('#bkb').title=d?'Nessun backup negli ultimi 7 giorni':''};
 const bkDone=()=>{putLS(KEY+'-bk',Date.now());bkMark()};bkMark();
-$('#bkb').onclick=()=>{bkt.value=JSON.stringify(cur,null,1);$('#bkhr').hidden=!hist.length;
- $('#bkh').innerHTML=hist.map((s,i)=>`<option value="${i}">${new Date(s.t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})} · liv. ${esc(s.d.lvl||MIN)} · note ${String(s.d.notes||'').length} car.</option>`).join('');dlg.showModal()};
-$('#bkhgo').onclick=()=>{const s=hist[+$('#bkh').value];s&&ask('Ripristinare questa versione? Quella attuale resta nella cronologia.',()=>restore(s).then(()=>dlg.close()))};
+const when=s=>`${new Date(s.t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})} · liv. ${esc(s.lvl||MIN)} · note ${+s.notes||0} car.`;
+$('#bkb').onclick=()=>{bkt.value=JSON.stringify(cur,null,1);$('#bkhr').hidden=!hist.length&&!code;offMsg();
+ $('#bkh').innerHTML=hist.length?`<optgroup label="Cronologia">${hist.map((s,i)=>`<option value="${i}">${when({t:s.t,lvl:s.d.lvl,notes:String(s.d.notes||'').length})}</option>`).join('')}</optgroup>`:'';
+ if(!dlg.open)dlg.showModal();
+ if(code)off().then(l=>{$('#bkoffl')?.remove();$('#bkh').insertAdjacentHTML('beforeend',`<optgroup id="bkoffl" label="Fuori da Telegram">${l.map(v=>`<option value="off/${esc(v.id)}">${when(v)}</option>`).join('')}</optgroup>`)}).catch(e=>offMsg(e.message=='401'?'⚠ Codice non più valido':'⚠ Backup esterno non raggiungibile'))};
+$('#bkon').onclick=async()=>{const c=$('#bkcode').value.trim();if(!c)return;offMsg('Verifico…');
+ try{await off('',{},c)}catch(e){return offMsg(e.message=='401'?'⚠ Codice errato':'⚠ Servizio non raggiungibile, riprova')}
+ code=c;putLS(KEY+'-code',c);$('#bkcode').value='';codeSeen=false;offT=0;if(cloud)sync();await offsite();$('#bkb').onclick()};
+$('#bkhgo').onclick=async()=>{const v=$('#bkh').value,s=v.startsWith('off/')?await off(v.slice(3)).catch(()=>null):hist[+v];if(!valid(s))return offMsg('⚠ Versione non disponibile');ask('Ripristinare questa versione? Quella attuale resta nella cronologia.',()=>restore(s).then(()=>dlg.close()))};
 $('#bkx').onclick=()=>dlg.close();
 $('#bkcopy').onclick=()=>{bkt.select();(navigator.clipboard?.writeText(bkt.value)||Promise.reject()).catch(()=>document.execCommand('copy')||Promise.reject()).then(bkDone,()=>{})};
 $('#bkdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkt.value],{type:'application/json'}));a.download='reginald-'+new Date().toISOString().slice(0,10)+'.json';a.click();bkDone()};

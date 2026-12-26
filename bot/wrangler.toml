@@ -2,3 +2,10 @@ name = "reginald-levelup"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
+
+[vars] # SHA-256 of the recovery code (the code itself is random and never committed)
+CODE_HASH = "df2c3e082b219b86639b0b2aab3f63ffab02f6d99e2efd14a2790a1dec8a57cf"
+
+[[kv_namespaces]]
+binding = "BACKUPS"
+id = "5ac21356aaf2440480ce2d254e8cd690"

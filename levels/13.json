@@ -30,7 +30,7 @@
    "cha"
   ]
  },
- "defenses": "Adv. vs. frightened; Immunities: disease, frightened; Adv. on Con (Concentration) saves",
+ "defenses": "Adv. vs. frightened; Immunities: disease, frightened",
  "skills": [
   {
    "name": "Acrobatics",
@@ -445,6 +445,15 @@
      "duration": "1 h"
     },
     {
+     "name": "Hex",
+     "desc": "Curse 1 crea: my attack hits +1d6 Necrotic dmg, dis. on checks with 1 chosen stat; can move if it drops to 0 HP",
+     "save": "",
+     "time": "1 bns",
+     "range": "90 ft",
+     "components": "V,S,M",
+     "duration": "Conc, 1 h"
+    },
+    {
      "name": "Shield",
      "desc": "If hit by attack +5 AC until start of next turn; or stop Magic Missile spell from doing any dmg to me",
      "save": "",
@@ -459,22 +468,13 @@
    "group": "Warlock — 2nd level",
    "list": [
     {
-     "name": "Hold Person",
-     "desc": "1+1/SL humanoids, within 30 ft of each other, save or paralyzed; extra save at end of each turn",
-     "save": "Wis",
+     "name": "Darkness",
+     "desc": "15-ft rad magical darkness on point or object; blocks darkvision and nonmagical light",
+     "save": "",
      "time": "1 a",
      "range": "60 ft",
-     "components": "V,S,M",
-     "duration": "Conc, 1 min"
-    },
-    {
-     "name": "Misty Step",
-     "desc": "I teleport 30 feet to an unoccupied space I can see",
-     "save": "",
-     "time": "1 bns",
-     "range": "Self",
-     "components": "V",
-     "duration": "Instantaneous"
+     "components": "V,M",
+     "duration": "Conc, 10 min"
     }
    ]
   }
@@ -876,7 +876,7 @@
    "Hexblade's Curse",
    "Magic Weapon (spell)",
    "Shield of Faith (spell)",
-   "Misty Step (spell)"
+   "Hex (spell)"
   ],
   "reaction": [
    "Shield (spell)",
@@ -969,16 +969,16 @@
    "text": "I gain proficiency with medium armor, shields, and martial weapons\nWhen I finish a long rest, I can imbue one weapon I touch with my will\nUntil my next long rest, I can use it with Charisma instead of Strength or Dexterity\nI have to be proficient with the weapon and it can't have the two-handed property\nThis benefit also works with every weapon from Pact of the Blade, with no restriction"
   },
   {
+   "name": "Devil's Sight",
+   "source": "Eldritch Invocation",
+   "uses": "",
+   "text": "I can see normally in darkness, both magical and nonmagical, to a distance of 120 ft"
+  },
+  {
    "name": "Improved Pact Weapon",
    "source": "Eldritch Invocation",
    "uses": "",
    "text": "I can use any pact weapon I create as my spellcasting focus for warlock spells\nAny pact weapon I create is a +1 magic weapon, if it isn't already a +1 magic weapon\nI can now also conjure a shortbow, longbow, or light or heavy crossbow as my pact weapon"
-  },
-  {
-   "name": "Eldritch Mind",
-   "source": "Eldritch Invocation",
-   "uses": "",
-   "text": "I have advantage on my Constitution saving throws to maintain concentration on a spell"
   },
   {
    "name": "Pact of the Blade",

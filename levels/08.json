@@ -1,9 +1,9 @@
 {
  "level": 8,
- "classes": "Paladin (Oath of Glory) 6, Warlock (the Hexblade) 2",
+ "classes": "Paladin (Oath of Glory) 5, Warlock (the Hexblade) 3",
  "xp": 34000,
  "xpNext": 48000,
- "hpMax": 66,
+ "hpMax": 65,
  "ac": 18,
  "acNote": "Chain mail + Shield",
  "initiative": 0,
@@ -19,18 +19,18 @@
   "cha": 16
  },
  "saves": {
-  "str": 5,
-  "dex": 3,
-  "con": 5,
-  "int": 2,
-  "wis": 6,
-  "cha": 9,
+  "str": 2,
+  "dex": 0,
+  "con": 2,
+  "int": -1,
+  "wis": 3,
+  "cha": 6,
   "proficient": [
    "wis",
    "cha"
   ]
  },
- "defenses": "Adv. vs. frightened; Immunities: disease; Adv. on Con (Concentration) saves",
+ "defenses": "Adv. vs. frightened; Immunities: disease",
  "skills": [
   {
    "name": "Acrobatics",
@@ -147,13 +147,13 @@
    "id": "hd10",
    "die": "d10",
    "bonus": 2,
-   "n": 6
+   "n": 5
   },
   {
    "id": "hd8",
    "die": "d8",
    "bonus": 2,
-   "n": 2
+   "n": 3
   }
  ],
  "spellcasting": {
@@ -178,7 +178,7 @@
   },
   {
    "id": "pact",
-   "label": "1st level",
+   "label": "2nd level",
    "source": "Pact Magic",
    "n": 2,
    "rest": "sr"
@@ -194,7 +194,7 @@
   {
    "id": "loh",
    "name": "Lay on Hands",
-   "pool": 30,
+   "pool": 25,
    "rest": "lr"
   },
   {
@@ -218,24 +218,24 @@
  ],
  "attacks": [
   {
-   "name": "Hexblade Longsword",
-   "note": "Versatile (1d10)",
-   "hit": "+6",
-   "damage": "1d8+5 slashing",
+   "name": "Pact Longsword",
+   "note": "Versatile (1d10); Counts as magical · +1 magic weapon",
+   "hit": "+7",
+   "damage": "1d8+6 slashing",
    "range": "Melee"
   },
   {
-   "name": "Hexblade Longsword (Curse)",
-   "note": "Versatile (1d10); Crit on 19-20",
-   "hit": "+6",
-   "damage": "1d8+8 slashing",
+   "name": "Pact Longsword (Curse)",
+   "note": "Versatile (1d10); Counts as magical; Crit on 19-20 · +1 magic weapon",
+   "hit": "+7",
+   "damage": "1d8+9 slashing",
    "range": "Melee"
   },
   {
    "name": "Eldritch Blast",
    "note": "Each d10 is a separate beam requiring separate rolls",
    "hit": "+6",
-   "damage": "2d10+3 force",
+   "damage": "2d10 force",
    "range": "120 ft"
   },
   {
@@ -310,13 +310,13 @@
      "duration": "1 rnd"
     },
     {
-     "name": "Cure Wounds",
-     "desc": "1 living creature heals 1d8+1d8/SL+spellcasting ability modifier HP",
+     "name": "Protection from Evil and Good",
+     "desc": "1 crea immune fear/charm/possess by aber./celest./elem./fey/fiends/undead, they also dis. on atks",
      "save": "",
      "time": "1 a",
      "range": "Touch",
-     "components": "V,S",
-     "duration": "Instantaneous"
+     "components": "V,S,M†",
+     "duration": "Conc, 10 min"
     },
     {
      "name": "Shield of Faith",
@@ -332,15 +332,6 @@
   {
    "group": "Paladin — prepared, 2nd level",
    "list": [
-    {
-     "name": "Aid",
-     "desc": "3 creatures gain 5+5/SL current HP and HP max for the duration",
-     "save": "",
-     "time": "1 a",
-     "range": "30 ft",
-     "components": "V,S,M",
-     "duration": "8 h"
-    },
     {
      "name": "Find Steed",
      "desc": "Gain the services of a steed; communicate with each other telepathically; share spells with it; see book",
@@ -366,7 +357,7 @@
     },
     {
      "name": "Eldritch Blast",
-     "desc": "Spell attack beam 1d10+3 Force dmg; beams can be combined or split; CL5:2, CL11:3, CL17:4 beams",
+     "desc": "Spell attack beam 1d10 Force damage; beams can be combined or split; CL5:2, CL11:3, CL17:4 beams",
      "save": "",
      "time": "1 a",
      "range": "120 ft",
@@ -388,13 +379,13 @@
      "duration": "1 h"
     },
     {
-     "name": "Hellish Rebuke",
-     "desc": "Cast when taking dmg, crea that dealt dmg 2d10+1d10/SL Fire dmg; save halves",
-     "save": "Dex",
-     "time": "1 rea",
-     "range": "60 ft",
-     "components": "V,S",
-     "duration": "Instantaneous"
+     "name": "Hex",
+     "desc": "Curse 1 crea: my attack hits +1d6 Necrotic dmg, dis. on checks with 1 chosen stat; can move if it drops to 0 HP",
+     "save": "",
+     "time": "1 bns",
+     "range": "90 ft",
+     "components": "V,S,M",
+     "duration": "Conc, 1 h"
     },
     {
      "name": "Shield",
@@ -404,6 +395,20 @@
      "range": "Self",
      "components": "V,S",
      "duration": "1 rnd"
+    }
+   ]
+  },
+  {
+   "group": "Warlock — 2nd level",
+   "list": [
+    {
+     "name": "Darkness",
+     "desc": "15-ft rad magical darkness on point or object; blocks darkvision and nonmagical light",
+     "save": "",
+     "time": "1 a",
+     "range": "60 ft",
+     "components": "V,M",
+     "duration": "Conc, 10 min"
     }
    ]
   }
@@ -457,8 +462,7 @@
      "time": "1 a",
      "range": "Touch",
      "components": "V,S",
-     "duration": "Instantaneous",
-     "prepared": true
+     "duration": "Instantaneous"
     },
     {
      "name": "Detect Evil and Good",
@@ -523,7 +527,8 @@
      "time": "1 a",
      "range": "Touch",
      "components": "V,S,M†",
-     "duration": "Conc, 10 min"
+     "duration": "Conc, 10 min",
+     "prepared": true
     },
     {
      "name": "Purify Food and Drink",
@@ -583,8 +588,7 @@
      "time": "1 a",
      "range": "30 ft",
      "components": "V,S,M",
-     "duration": "8 h",
-     "prepared": true
+     "duration": "8 h"
     },
     {
      "name": "Branding Smite",
@@ -664,22 +668,23 @@
    ]
   }
  ],
- "preparedMax": 6,
+ "preparedMax": 5,
  "actions": {
   "action": [
    "Attack (2 per action)",
    "Divine Sense",
-   "Lay on Hands"
+   "Lay on Hands",
+   "Pact of the Blade"
   ],
   "bonus": [
    "Channel Divinity: Peerless Athlete",
    "Channel Divinity: Inspiring Smite",
    "Hexblade's Curse",
    "Magic Weapon (spell)",
-   "Shield of Faith (spell)"
+   "Shield of Faith (spell)",
+   "Hex (spell)"
   ],
   "reaction": [
-   "Hellish Rebuke (spell)",
    "Shield (spell)",
    "Opportunity attack"
   ]
@@ -694,7 +699,7 @@
   {
    "name": "Lay on Hands",
    "source": "Paladin 1",
-   "uses": "30 per long rest",
+   "uses": "25 per long rest",
    "text": "As an action, I can use points in my pool to heal a touched, living creature's hit points\nI can neutralize poisons/diseases instead at a cost of 5 points per affliction"
   },
   {
@@ -730,19 +735,13 @@
   {
    "name": "Channel Divinity: Inspiring Smite",
    "source": "Oath of Glory 3",
-   "uses": "2d8 + 6 temporary HP",
+   "uses": "2d8 + 5 temporary HP",
    "text": "As a bonus action after dealing damage with Divine Smite, I can grant temporary HP\nI distribute the temporary HP how I choose across creatures within 30 ft, including me"
-  },
-  {
-   "name": "Aura of Protection",
-   "source": "Paladin 6",
-   "uses": "10-foot aura",
-   "text": "While I'm conscious, allies within range and I can add my Cha mod (min 1) to saves"
   },
   {
    "name": "Pact Magic",
    "source": "Warlock 1",
-   "uses": "2 cantrips & 3 spells; 2× level 1 spell slot",
+   "uses": "2 cantrips & 4 spells; 2× level 2 spell slot",
    "text": "I can cast warlock cantrips/spells that I know, using Charisma as my spellcasting ability\nI can use an arcane focus as a spellcasting focus for my warlock spells\nI regain these spell slots on a short rest"
   },
   {
@@ -758,16 +757,22 @@
    "text": "I gain proficiency with medium armor, shields, and martial weapons\nWhen I finish a long rest, I can imbue one weapon I touch with my will\nUntil my next long rest, I can use it with Charisma instead of Strength or Dexterity\nI have to be proficient with the weapon and it can't have the two-handed property\nThis benefit also works with every weapon from Pact of the Blade, with no restriction"
   },
   {
-   "name": "Agonizing Blast",
+   "name": "Devil's Sight",
    "source": "Eldritch Invocation",
    "uses": "",
-   "text": "I can add my Charisma modifier to every hit with my Eldritch Blast cantrip"
+   "text": "I can see normally in darkness, both magical and nonmagical, to a distance of 120 ft"
   },
   {
-   "name": "Eldritch Mind",
+   "name": "Improved Pact Weapon",
    "source": "Eldritch Invocation",
    "uses": "",
-   "text": "I have advantage on my Constitution saving throws to maintain concentration on a spell"
+   "text": "I can use any pact weapon I create as my spellcasting focus for warlock spells\nAny pact weapon I create is a +1 magic weapon, if it isn't already a +1 magic weapon\nI can now also conjure a shortbow, longbow, or light or heavy crossbow as my pact weapon"
+  },
+  {
+   "name": "Pact of the Blade",
+   "source": "Warlock 3",
+   "uses": "",
+   "text": "As an action, I can create a pact weapon in my empty hand; I'm proficient in its use\nI can choose the type of melee weapon every time I create it, and it has those statistics\nThe weapon disappears if it is more than 5 ft away from me for 1 minute\nThe weapon counts as magical; I can transform a magic weapon into my pact weapon\nThis occurs over an hour-long ritual that I can perform during a short rest\nI can use an action to re-summon it in any form and can dismiss it as no action"
   },
   {
    "name": "Lucky",
@@ -777,9 +782,10 @@
   }
  ],
  "changes": [
-  "Warlock 2: invocazioni Eldritch Mind (vantaggio ai TS di concentrazione) e Agonizing Blast (+3 danni a ogni raggio)",
-  "Slot del patto: 2 di 1° livello, si recuperano con il riposo breve",
-  "Nuovo incantesimo da warlock: Hellish Rebuke",
-  "PF massimi 66"
+  "Warlock 3: Pact of the Blade, arma del patto evocabile con un'azione",
+  "Invocazione Improved Pact Weapon al posto di Eldritch Mind: arma del patto +1 (colpire +7, danni 1d8+6)",
+  "Slot del patto: 2 di 2° livello",
+  "Nuovo incantesimo da warlock: Darkness (con Devil's Sight ci vedo solo io)",
+  "PF massimi 65"
  ]
 }

@@ -56,6 +56,10 @@ tr.off td:first-child>*:not(.row){opacity:.45;text-decoration:line-through}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:6px 8px;background:var(--bg);border-top:2px solid var(--line)}
 nav button{flex:1}
 #sync{color:var(--mut);margin-left:6px}
+#nx{display:none}
+.full{position:fixed;inset:0;z-index:9;background:var(--bg);border-radius:0}
+.full #nx{display:block}.full textarea{flex:1;min-height:0;resize:none}
+body:has(.full){overflow:hidden}
 dialog{background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:10px;width:min(560px,94vw);padding:10px}
 dialog::backdrop{background:#0008}
 dialog .row button{flex:1}
@@ -73,7 +77,7 @@ dialog .row button{flex:1}
 
 <main></main>
 
-<nav><button id="sr">Riposo breve</button><button id="lr">Riposo lungo</button><button id="bkb" style="flex:0 0 auto">Backup</button></nav>
+<nav><button id="sr">Riposo breve</button><button id="lr">Riposo lungo</button><button id="nb" style="flex:0 0 auto">Note</button><button id="bkb" style="flex:0 0 auto">Backup</button></nav>
 
 <dialog id="bk">
 <div class="lbl" style="margin-bottom:6px">Backup della scheda</div>
@@ -145,6 +149,7 @@ function drawPrepared(){
 }
 
 function render(){
+ const full=!!$('.full'); // a level or cloud redraw must not close the notes being read
  const sp=L.spellcasting, pers=C.personality||{}, act=L.actions||{};
  P=prepInfo();
  document.title=`${C.name} – Lv ${L.level}`;
@@ -156,7 +161,7 @@ function render(){
   `<button class="sm" id="lub1">Level up</button><label style="margin-left:auto"><span class="lbl">Inspiration</span> <input type="checkbox" data-k="insp"></label>`;
  const stat=(v,l)=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`;
  $('main').innerHTML=[
-  C.tenets?sec(C.tenets.title,'<ul>'+C.tenets.list.map(t=>li(t.name,t.text)).join('')+'</ul>',1):'',
+  C.tenets?`<section class="wide"><details id="ten"${getLS(KEY+'-ten')===false?'':' open'}><summary>${esc(C.tenets.title)}</summary><ul>${C.tenets.list.map(t=>li(t.name,t.text)).join('')}</ul></details></section>`:'', // open/closed is remembered on this device
   sec('Hit Points & Combat',
    `<div class="row"><div class="stat"><b id="acv">${esc(L.ac)}</b><span>Armor Class</span><select data-k="armor" aria-label="Armatura indossata">${ARMORS.map(a=>`<option value="${a[1]}">${a[0]} ${a[1]}</option>`).join('')}</select><i id="acn"></i></div>${stat(mod(L.initiative),'Initiative')}${stat(L.speed,'Speed')}${stat(mod(L.prof),'Prof. Bonus')}</div>
     <div class="row"><div class="stat"><b id="left"></b><span>PF rimanenti / ${+L.hpMax}</span></div>
@@ -200,9 +205,10 @@ function render(){
   sec('Equipment',
    `<div class="row">${['cp','sp','ep','gp','pp'].map(c=>`<label class="stat"><input type="number" data-k="${c}" value="0"><span>${c.toUpperCase()}</span></label>`).join('')}</div>
     <textarea data-k="gear" placeholder="Adventuring gear…">Chain Mail\nShield\nLongsword</textarea>`),
-  sec('Notes','<textarea data-k="notes" placeholder="Note…"></textarea>')
+  sec('Notes','<button id="nx">Chiudi</button><textarea id="notes" data-k="notes" placeholder="Note…"></textarea>')
  ].join('');
  fields=$$('[data-k]');
+ if(full)notesFull(true);
 }
 
 // ---- play state = {t: last change (ms), d: {field: value, lvl}}; old saves were a bare {field: value}
@@ -386,6 +392,18 @@ document.addEventListener('click',e=>e.target.id=='xdelb'&&ask('Eliminare per se
 $('#lux').onclick=()=>lu.close();
 $('#luok').onclick=()=>setLevel(lvl+1,nextL).then(()=>lu.close(),fail);
 $('#ludown').onclick=()=>setLevel(lvl-1).then(()=>lu.close(),()=>alert('Livello precedente non disponibile'));
+
+// notes at full screen: the same text field, enlarged, so saving and syncing do not change
+const notesFull=on=>{const s=$('#notes')?.closest('section');if(!s)return;s.classList.toggle('full',on);fitNotes();
+ if(inTg&&tg.isVersionAtLeast('6.1'))tg.BackButton[on?'show':'hide']()};
+// keep it above the on-screen keyboard, which on iOS covers the page instead of shrinking it
+const fitNotes=()=>{const s=$('#notes')?.closest('section'),v=window.visualViewport;if(!s)return;const f=v&&s.classList.contains('full');
+ s.style.top=f?v.offsetTop+'px':'';s.style.bottom=f?'auto':'';s.style.height=f?v.height+'px':''};
+window.visualViewport?.addEventListener('resize',fitNotes);window.visualViewport?.addEventListener('scroll',fitNotes);
+if(inTg&&tg.isVersionAtLeast('6.1'))tg.BackButton.onClick(()=>notesFull(false));
+document.addEventListener('click',e=>{if(e.target.id=='nb')notesFull(true);if(e.target.id=='nx')notesFull(false)});
+document.addEventListener('keydown',e=>e.key=='Escape'&&notesFull(false));
+document.addEventListener('toggle',e=>e.target.id=='ten'&&putLS(KEY+'-ten',e.target.open),true); // "toggle" does not bubble
 
 // ---- start: draw the saved level, then (in Telegram) sync with the cloud
 (async()=>{

@@ -436,15 +436,6 @@
    "group": "Warlock — 1st level",
    "list": [
     {
-     "name": "Armor of Agathys",
-     "desc": "5+5/SL temp HP; as long as temp HP last any crea that hits in melee takes 5+5/SL Cold dmg",
-     "save": "",
-     "time": "1 a",
-     "range": "Self",
-     "components": "V,S,M",
-     "duration": "1 h"
-    },
-    {
      "name": "Hex",
      "desc": "Curse 1 crea: my attack hits +1d6 Necrotic dmg, dis. on checks with 1 chosen stat; can move if it drops to 0 HP",
      "save": "",
@@ -475,6 +466,15 @@
      "range": "60 ft",
      "components": "V,M",
      "duration": "Conc, 10 min"
+    },
+    {
+     "name": "Misty Step",
+     "desc": "I teleport 30 feet to an unoccupied space I can see",
+     "save": "",
+     "time": "1 bns",
+     "range": "Self",
+     "components": "V",
+     "duration": "Instantaneous"
     }
    ]
   }
@@ -876,7 +876,8 @@
    "Hexblade's Curse",
    "Magic Weapon (spell)",
    "Shield of Faith (spell)",
-   "Hex (spell)"
+   "Hex (spell)",
+   "Misty Step (spell)"
   ],
   "reaction": [
    "Shield (spell)",
